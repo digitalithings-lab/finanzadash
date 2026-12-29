@@ -1,0 +1,127 @@
+<div class="fp-page-container">
+  <div class="fp-page-header">
+    <div>
+      <h1 class="fp-page-title">Resumen Contable · {{ clientName }}</h1>
+      <p class="fp-page-subtitle">KPIs en vivo, control de etapa del proceso y últimos asientos</p>
+    </div>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <button type="button" class="fp-btn fp-btn-ghost fp-btn-sm" (click)="refresh()">
+        <app-icon name="refresh" [size]="16"></app-icon>
+        <span>Actualizar</span>
+      </button>
+      <button type="button" class="fp-btn fp-btn-outline fp-btn-sm" (click)="excelModalOpen = true">
+        <app-icon name="grid" [size]="16"></app-icon>
+        <span>Importar Excel IA</span>
+      </button>
+      <button type="button" class="fp-btn fp-btn-primary fp-btn-sm" (click)="navigateToEntry()">
+        <app-icon name="add-circle" [size]="16"></app-icon>
+        <span>Nuevo Asiento</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Summary grid -->
+  <div class="kpi-grid">
+    <div class="fp-card hero-kpi">
+      <p class="hero-kicker">UTILIDAD NETA ACUMULADA</p>
+      <h2 class="hero-val fp-num">{{ formatCurrency(netProfit) }}</h2>
+      <div class="hero-status">
+        <app-icon name="checkmark-circle" [size]="16"></app-icon>
+        <span>Margen neto: {{ marginPercent.toFixed(1) }}% · {{ transactions.length }} asientos</span>
+      </div>
+    </div>
+
+    <div class="fp-card mini-kpi">
+      <div class="mini-kpi-icon" style="color: var(--fp-success); background: var(--fp-success-soft);">
+        <app-icon name="trending-up" [size]="22"></app-icon>
+      </div>
+      <p class="fp-label">Ingresos Totales</p>
+      <p class="mini-kpi-val fp-num" style="color: var(--fp-success);">{{ formatCurrency(totalIncome) }}</p>
+    </div>
+
+    <div class="fp-card mini-kpi">
+      <div class="mini-kpi-icon" style="color: var(--fp-danger); background: var(--fp-danger-soft);">
+        <app-icon name="trending-down" [size]="22"></app-icon>
+      </div>
+      <p class="fp-label">Costos y Gastos</p>
+      <p class="mini-kpi-val fp-num" style="color: var(--fp-danger);">{{ formatCurrency(totalCosts + totalExpenses) }}</p>
+    </div>
+  </div>
+
+  <!-- Control de Proceso Contable (sincronizado con portal del cliente) -->
+  <section class="fp-card" style="margin-bottom: 22px;">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
+      <div>
+        <h2 style="margin: 0; font-size: 15.5px; font-weight: 800; color: var(--fp-text);">Etapa del Proceso Contable</h2>
+        <p style="margin: 2px 0 0; font-size: 12px; color: var(--fp-text-secondary);">El cliente ve este estado y nota en tiempo real desde su portal</p>
+      </div>
+      <button type="button" class="fp-btn fp-btn-outline fp-btn-sm" [disabled]="evaluatingAi" (click)="evaluateWithAi()">
+        <app-icon name="sparkles" [size]="14"></app-icon>
+        <span>{{ evaluatingAi ? 'Evaluando...' : 'Evaluar con IA' }}</span>
+      </button>
+    </div>
+
+    <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;">
+      <button
+        *ngFor="let e of ETAPAS"
+        type="button"
+        class="fp-btn fp-btn-sm"
+        [ngClass]="etapaActual === e.key ? 'fp-btn-primary' : 'fp-btn-outline'"
+        (click)="etapaActual = e.key"
+      >
+        {{ e.label }}
+      </button>
+    </div>
+
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <input
+        type="text"
+        [(ngModel)]="notaProceso"
+        placeholder="Nota visible para el cliente (ej. Revisando conciliación bancaria de diciembre...)"
+        class="fp-field-input"
+        style="flex: 1; min-width: 240px;"
+      />
+      <button type="button" class="fp-btn fp-btn-primary fp-btn-sm" [disabled]="savingProcess" (click)="saveProcess()">
+        {{ savingProcess ? 'Guardando...' : 'Guardar Estado' }}
+      </button>
+    </div>
+  </section>
+
+  <div class="section-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+    <h2 style="margin: 0; font-size: 17px; font-weight: 800;">Movimientos Recientes</h2>
+    <a routerLink="../ledger" class="fp-btn fp-btn-ghost fp-btn-sm">Ver libro diario completo →</a>
+  </div>
+
+  <div *ngIf="loading" class="fp-card">
+    <div class="fp-skeleton" style="width: 65%; height: 15px; margin-bottom: 10px;"></div>
+    <div class="fp-skeleton" style="width: 45%; height: 13px;"></div>
+  </div>
+
+  <div *ngIf="!loading && transactions.length === 0" class="fp-card empty-tx">
+    <p>No hay movimientos registrados para este cliente.</p>
+  </div>
+
+  <div class="tx-list" *ngIf="!loading && transactions.length > 0">
+    <div *ngFor="let t of transactions.slice(0, 12)" class="fp-card tx-card">
+      <div class="tx-row">
+        <div class="tx-icon" [ngClass]="getIconClass(t.type)">
+          <app-icon [name]="getIcon(t.type)" [size]="19"></app-icon>
+        </div>
+        <div class="tx-info">
+          <p class="tx-title">{{ t.title }}</p>
+          <p class="tx-cat">{{ t.category }} · {{ t.date | date:'mediumDate' }}</p>
+        </div>
+        <span class="tx-amount fp-num" [style.color]="isNegative(t) ? 'var(--fp-danger)' : 'var(--fp-success)'">
+          {{ isNegative(t) ? '-' : '+' }}{{ formatCurrency(absAmount(t.amount)) }}
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-excel-import-modal
+  [isOpen]="excelModalOpen"
+  [clientId]="clientId"
+  (closed)="excelModalOpen = false"
+  (applied)="refresh()"
+></app-excel-import-modal>

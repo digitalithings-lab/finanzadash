@@ -1,0 +1,256 @@
+.portfolio-shell {
+  min-height: 100dvh;
+  background: var(--fp-bg);
+}
+
+.topbar {
+  background: var(--fp-glass);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--fp-border);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+
+.topbar-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.brand-img {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+}
+
+.brand-name {
+  display: block;
+  font-family: 'Outfit', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--fp-text);
+  line-height: 1.1;
+}
+
+.brand-sub {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--fp-secondary);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.staff-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--fp-surface-muted);
+  color: var(--fp-text);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .staff-pill {
+    display: none;
+  }
+}
+
+.firm-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 900px) {
+  .firm-kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.firm-kpi {
+  padding: 16px;
+}
+
+.firm-kpi-val {
+  margin: 6px 0 3px;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--fp-text);
+}
+
+.firm-kpi-sub {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--fp-text-secondary);
+}
+
+.portfolio-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.search-bar {
+  flex: 1;
+  min-width: 240px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 14px;
+
+  input {
+    flex: 1;
+    border: 0;
+    background: transparent;
+    font-size: 13.5px;
+    color: var(--fp-text);
+    outline: none;
+    min-width: 0;
+  }
+}
+
+.type-filters {
+  display: flex;
+  gap: 6px;
+}
+
+.search-icon {
+  color: var(--fp-text-muted);
+}
+
+.clients-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 480px) {
+  .clients-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.client-card {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+
+  &:hover {
+    transform: translateY(-2px);
+    border-color: var(--fp-secondary);
+    box-shadow: var(--fp-shadow-md);
+  }
+}
+
+.client-row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.client-avatar-initials {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #24384D, #3D9A8F);
+  color: #FFFFFF;
+  font-size: 19px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.client-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.client-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+
+  h3 {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 800;
+    color: var(--fp-text);
+  }
+}
+
+.client-email {
+  margin: 3px 0 6px;
+  font-size: 12.5px;
+  color: var(--fp-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.client-badges {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.client-metrics-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--fp-border-subtle);
+
+  div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  strong {
+    font-size: 13px;
+    font-weight: 800;
+  }
+}
+
+.chevron {
+  color: var(--fp-text-muted);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 48px 20px;
+  color: var(--fp-text-muted);
+
+  p {
+    margin: 12px 0 0;
+    font-size: 14.5px;
+    color: var(--fp-text-secondary);
+  }
+}

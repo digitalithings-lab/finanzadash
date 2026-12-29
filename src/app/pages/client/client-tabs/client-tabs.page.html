@@ -1,0 +1,232 @@
+<div class="app-shell">
+  <!-- Desktop Sidebar -->
+  <aside class="desktop-sidebar" aria-label="Navegación principal">
+    <div class="sidebar-brand">
+      <img src="assets/logo-icon.svg" alt="NOX" class="brand-img" />
+      <div>
+        <span class="brand-name">NOX</span>
+        <span class="brand-sub">Portal Cliente</span>
+      </div>
+    </div>
+
+    <a routerLink="/client/profile" class="sidebar-user">
+      <div class="user-avatar">{{ userName.charAt(0).toUpperCase() }}</div>
+      <div class="user-meta">
+        <p class="user-name">{{ userName }}</p>
+        <p class="user-role">{{ userEmail || 'Cuenta Cliente' }}</p>
+      </div>
+    </a>
+
+    <nav class="sidebar-nav" aria-label="Menú cliente">
+      <a
+        *ngFor="let item of navLinks"
+        class="nav-link"
+        [routerLink]="item.path"
+        routerLinkActive="nav-link--active"
+        [routerLinkActiveOptions]="{ exact: item.exact }"
+        ariaCurrentWhenActive="page"
+      >
+        <app-icon [name]="item.icon" [size]="19"></app-icon>
+        <span>{{ item.label }}</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button
+        type="button"
+        class="nav-link"
+        (click)="theme.toggleQuick()"
+        [attr.aria-label]="theme.resolvedScheme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
+      >
+        <app-icon [name]="theme.resolvedScheme === 'dark' ? 'sun' : 'moon'" [size]="19"></app-icon>
+        <span>{{ theme.resolvedScheme === 'dark' ? 'Modo claro' : 'Modo oscuro' }}</span>
+      </button>
+      <button type="button" class="nav-link nav-link--danger" (click)="logout()">
+        <app-icon name="log-out" [size]="19"></app-icon>
+        <span>Cerrar sesión</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <div class="main-column">
+    <!-- Mobile Header -->
+    <header class="mobile-header">
+      <button
+        type="button"
+        class="menu-trigger"
+        aria-label="Abrir menú"
+        aria-controls="client-mobile-drawer"
+        [attr.aria-expanded]="drawerOpen"
+        (click)="openDrawer()"
+      >
+        <app-icon name="menu" [size]="22"></app-icon>
+      </button>
+      <div class="mobile-brand-center">
+        <img src="assets/logo-icon.svg" alt="NOX" style="width: 26px; height: 26px;" />
+        <span class="mobile-title">NOX</span>
+      </div>
+      <div class="mobile-header-actions">
+        <button
+          type="button"
+          class="menu-trigger"
+          [attr.aria-label]="theme.resolvedScheme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
+          (click)="theme.toggleQuick()"
+        >
+          <app-icon [name]="theme.resolvedScheme === 'dark' ? 'sun' : 'moon'" [size]="18"></app-icon>
+        </button>
+        <a routerLink="/client/profile" class="mobile-avatar" aria-label="Ir a perfil">
+          {{ userName.charAt(0).toUpperCase() }}
+        </a>
+      </div>
+    </header>
+
+    <main class="page-main">
+      <router-outlet></router-outlet>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-bottom-nav" aria-label="Navegación rápida móvil">
+      <a routerLink="/client/dashboard" routerLinkActive="mbn-item--active" [routerLinkActiveOptions]="{ exact: true }" class="mbn-item">
+        <app-icon name="home" [size]="20"></app-icon>
+        <span>Inicio</span>
+      </a>
+      <a routerLink="/client/results" routerLinkActive="mbn-item--active" class="mbn-item">
+        <app-icon name="bar-chart" [size]="20"></app-icon>
+        <span>Resultados</span>
+      </a>
+      <a routerLink="/client/movements" routerLinkActive="mbn-item--active" class="mbn-item">
+        <app-icon name="list" [size]="20"></app-icon>
+        <span>Movs.</span>
+      </a>
+      <a routerLink="/client/documents" routerLinkActive="mbn-item--active" class="mbn-item">
+        <app-icon name="document-text" [size]="20"></app-icon>
+        <span>Docs</span>
+      </a>
+      <button type="button" class="mbn-item" (click)="openDrawer()">
+        <app-icon name="menu" [size]="20"></app-icon>
+        <span>Más</span>
+      </button>
+    </nav>
+  </div>
+</div>
+
+<!-- Botón flotante Asistente IA -->
+<button
+  type="button"
+  class="ai-fab"
+  aria-label="Abrir Asistente IA"
+  (click)="openAssistant()"
+>
+  <app-icon name="sparkles" [size]="18"></app-icon>
+  <span>Asistente IA</span>
+</button>
+
+<app-modal [isOpen]="assistantOpen" title="Asistente Financiero IA" maxWidth="560px" (closed)="closeAssistant()">
+  <div class="ai-top-bar">
+    <div class="ai-quick-prompts">
+      <button type="button" class="ai-chip" (click)="sendAssistantMessage('¿Cómo va mi contable?')">¿Cómo va mi contable?</button>
+      <button type="button" class="ai-chip" (click)="sendAssistantMessage('¿Cuánto llevo de utilidad e impuestos?')">Utilidad e impuestos</button>
+      <button type="button" class="ai-chip" (click)="sendAssistantMessage('¿Tengo documentos pendientes?')">Documentos pendientes</button>
+    </div>
+    <button
+      *ngIf="assistantMessages.length > 1"
+      type="button"
+      class="fp-btn fp-btn-ghost fp-btn-sm"
+      (click)="clearAssistantChat()"
+    >
+      Limpiar
+    </button>
+  </div>
+
+  <div #chatThread class="ai-chat-thread">
+    <div
+      *ngFor="let msg of assistantMessages"
+      class="ai-msg"
+      [class.ai-msg--user]="msg.role === 'user'"
+      [class.ai-msg--bot]="msg.role === 'ai'"
+    >
+      {{ msg.text }}
+    </div>
+    <div *ngIf="isSendingAssistant" class="ai-msg ai-msg--bot ai-msg--typing">
+      <span class="fp-spinner" aria-hidden="true"></span>
+      <span>Analizando tus datos financieros...</span>
+    </div>
+  </div>
+
+  <form class="ai-chat-form" (ngSubmit)="sendAssistantMessage()">
+    <input
+      [(ngModel)]="assistantInput"
+      name="assistantInput"
+      type="text"
+      placeholder="Escribe tu consulta financiera..."
+      [disabled]="isSendingAssistant"
+    />
+    <button type="submit" class="fp-btn fp-btn-primary fp-btn-sm" [disabled]="isSendingAssistant || !assistantInput.trim()">
+      <app-icon name="send" [size]="15"></app-icon>
+      <span>Enviar</span>
+    </button>
+  </form>
+</app-modal>
+
+<!-- Mobile Navigation Drawer (<dialog>) -->
+<dialog
+  #mobileDrawer
+  id="client-mobile-drawer"
+  class="mobile-drawer"
+  aria-label="Menú de navegación"
+  (click)="onDrawerClick($event)"
+  (close)="onDrawerNativeClose()"
+>
+  <nav class="drawer-sheet">
+    <div class="drawer-top">
+      <div class="sidebar-brand">
+        <img src="assets/logo-icon.svg" alt="NOX" style="width: 32px; height: 32px; flex-shrink: 0;" />
+        <span class="brand-name">NOX</span>
+      </div>
+      <button
+        type="button"
+        class="drawer-close-btn"
+        aria-label="Cerrar menú"
+        autofocus
+        (click)="closeDrawer()"
+      >
+        <app-icon name="close" [size]="20"></app-icon>
+      </button>
+    </div>
+
+    <div class="sidebar-user">
+      <div class="user-avatar">{{ userName.charAt(0).toUpperCase() }}</div>
+      <div class="user-meta">
+        <p class="user-name">{{ userName }}</p>
+        <p class="user-role">Cliente</p>
+      </div>
+    </div>
+
+    <div class="sidebar-nav">
+      <a
+        *ngFor="let item of navLinks"
+        class="nav-link"
+        [routerLink]="item.path"
+        routerLinkActive="nav-link--active"
+        [routerLinkActiveOptions]="{ exact: item.exact }"
+        ariaCurrentWhenActive="page"
+        (click)="closeDrawer()"
+      >
+        <app-icon [name]="item.icon" [size]="19"></app-icon>
+        <span>{{ item.label }}</span>
+      </a>
+    </div>
+
+    <div class="sidebar-footer">
+      <button type="button" class="nav-link" (click)="theme.toggleQuick()">
+        <app-icon [name]="theme.resolvedScheme === 'dark' ? 'sun' : 'moon'" [size]="19"></app-icon>
+        <span>{{ theme.resolvedScheme === 'dark' ? 'Modo claro' : 'Modo oscuro' }}</span>
+      </button>
+      <button type="button" class="nav-link nav-link--danger" (click)="logout()">
+        <app-icon name="log-out" [size]="19"></app-icon>
+        <span>Cerrar sesión</span>
+      </button>
+    </div>
+  </nav>
+</dialog>

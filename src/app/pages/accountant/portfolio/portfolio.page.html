@@ -1,0 +1,153 @@
+<div class="portfolio-shell">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="assets/logo-icon.svg" alt="NOX" class="brand-img" />
+        <div>
+          <span class="brand-name">NOX</span>
+          <span class="brand-sub">Equipo Contable · {{ staffRole }}</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="staff-pill">{{ staffName }}</span>
+        <button
+          type="button"
+          class="fp-btn fp-btn-ghost fp-btn-sm"
+          [attr.aria-label]="theme.resolvedScheme === 'dark' ? 'Modo claro' : 'Modo oscuro'"
+          (click)="theme.toggleQuick()"
+        >
+          <app-icon [name]="theme.resolvedScheme === 'dark' ? 'sun' : 'moon'" [size]="17"></app-icon>
+        </button>
+        <button type="button" class="fp-btn fp-btn-danger-ghost fp-btn-sm" (click)="logout()">
+          <app-icon name="log-out" [size]="17"></app-icon>
+          <span>Salir</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="fp-page-container">
+    <div class="fp-page-header">
+      <div>
+        <h1 class="fp-page-title">Cartera de Clientes</h1>
+        <p class="fp-page-subtitle">Selecciona un cliente para gestionar documentos, libro diario y reportes oficiales</p>
+      </div>
+      <button type="button" class="fp-btn fp-btn-ghost fp-btn-sm" (click)="refresh()">
+        <app-icon name="refresh" [size]="16"></app-icon>
+        <span>Actualizar</span>
+      </button>
+    </div>
+
+    <!-- KPI Consolidados del Despacho -->
+    <div class="firm-kpi-grid" *ngIf="summary">
+      <div class="fp-card firm-kpi">
+        <p class="fp-label">Clientes Activos</p>
+        <p class="firm-kpi-val fp-num">{{ summary.totalClientes }}</p>
+        <p class="firm-kpi-sub">{{ summary.naturales }} Naturales · {{ summary.juridicas }} Jurídicas</p>
+      </div>
+      <div class="fp-card firm-kpi">
+        <p class="fp-label">Ingresos Consolidados</p>
+        <p class="firm-kpi-val fp-num" style="color: var(--fp-success);">{{ formatCurrency(summary.ingresosConsolidados) }}</p>
+        <p class="firm-kpi-sub">Total cartera registrada</p>
+      </div>
+      <div class="fp-card firm-kpi">
+        <p class="fp-label">Utilidad Consolidada</p>
+        <p class="firm-kpi-val fp-num" [style.color]="summary.utilidadConsolidada >= 0 ? 'var(--fp-secondary)' : 'var(--fp-danger)'">
+          {{ formatCurrency(summary.utilidadConsolidada) }}
+        </p>
+        <p class="firm-kpi-sub">Ingresos menos egresos</p>
+      </div>
+      <div class="fp-card firm-kpi">
+        <p class="fp-label">Docs. Pendientes</p>
+        <p class="firm-kpi-val fp-num" style="color: var(--fp-warning);">{{ summary.docsPendientes }}</p>
+        <p class="firm-kpi-sub">Por revisar en expedientes</p>
+      </div>
+    </div>
+
+    <!-- Buscador + Filtro tipo -->
+    <div class="portfolio-toolbar">
+      <div class="search-bar fp-card">
+        <app-icon name="search" [size]="18" class="search-icon"></app-icon>
+        <input
+          type="search"
+          [(ngModel)]="searchQuery"
+          placeholder="Buscar por nombre, correo o usuario..."
+          aria-label="Buscar cliente"
+        />
+      </div>
+      <div class="type-filters">
+        <button type="button" class="fp-btn fp-btn-sm" [ngClass]="tipoFilter === 'all' ? 'fp-btn-primary' : 'fp-btn-outline'" (click)="tipoFilter = 'all'">Todos</button>
+        <button type="button" class="fp-btn fp-btn-sm" [ngClass]="tipoFilter === 'natural' ? 'fp-btn-primary' : 'fp-btn-outline'" (click)="tipoFilter = 'natural'">Naturales</button>
+        <button type="button" class="fp-btn fp-btn-sm" [ngClass]="tipoFilter === 'juridica' ? 'fp-btn-primary' : 'fp-btn-outline'" (click)="tipoFilter = 'juridica'">Jurídicas</button>
+      </div>
+    </div>
+
+    <!-- Skeletons -->
+    <div class="clients-grid" *ngIf="loading">
+      <div *ngFor="let s of [1,2,3]" class="fp-card">
+        <div class="client-row">
+          <div class="fp-skeleton" style="width: 48px; height: 48px; border-radius: 14px;"></div>
+          <div style="flex: 1;">
+            <div class="fp-skeleton" style="width: 55%; height: 15px; margin-bottom: 8px;"></div>
+            <div class="fp-skeleton" style="width: 75%; height: 12px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Real clients grid -->
+    <div class="clients-grid" *ngIf="!loading && getFilteredClients().length > 0">
+      <button
+        *ngFor="let client of getFilteredClients()"
+        type="button"
+        class="client-card fp-card"
+        (click)="selectClient(client)"
+      >
+        <div class="client-row">
+          <div class="client-avatar-initials">
+            {{ client.name.charAt(0).toUpperCase() }}
+          </div>
+          <div class="client-info">
+            <div class="client-title-row">
+              <h3>{{ client.name }}</h3>
+              <span class="badge" [ngClass]="(client.tipo || '').toLowerCase() === 'juridica' ? 'badge-info' : 'badge-primary'">
+                {{ (client.tipo || '').toLowerCase() === 'juridica' ? 'Jurídica' : 'Natural' }}
+              </span>
+            </div>
+            <p class="client-email">{{ client.email || client.usuario || 'Sin correo' }}</p>
+            <div class="client-badges">
+              <span class="badge badge-success">{{ stageLabel(client.etapa) }}</span>
+              <span class="badge badge-warning" *ngIf="(client.docsPendientes || 0) > 0">
+                {{ client.docsPendientes }} docs pend.
+              </span>
+            </div>
+          </div>
+          <app-icon name="chevron-forward" [size]="20" class="chevron"></app-icon>
+        </div>
+
+        <div class="client-metrics-strip">
+          <div>
+            <span class="fp-label">Ingresos</span>
+            <strong class="fp-num" style="color: var(--fp-success);">{{ formatCurrency(client.ingresos || 0) }}</strong>
+          </div>
+          <div>
+            <span class="fp-label">Egresos</span>
+            <strong class="fp-num" style="color: var(--fp-danger);">{{ formatCurrency(client.egresos || 0) }}</strong>
+          </div>
+          <div>
+            <span class="fp-label">Utilidad</span>
+            <strong class="fp-num" [style.color]="(client.utilidad || 0) >= 0 ? 'var(--fp-text)' : 'var(--fp-danger)'">
+              {{ formatCurrency(client.utilidad || 0) }}
+            </strong>
+          </div>
+        </div>
+      </button>
+    </div>
+
+    <div class="fp-card empty-state" *ngIf="!loading && getFilteredClients().length === 0">
+      <app-icon name="people" [size]="44"></app-icon>
+      <p>{{ searchQuery ? 'No se encontraron clientes con ese criterio.' : 'No tienes clientes asignados en este despacho.' }}</p>
+    </div>
+  </main>
+</div>

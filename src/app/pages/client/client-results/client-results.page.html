@@ -1,0 +1,436 @@
+<div class="fp-page-container">
+  <div class="fp-page-header">
+    <div>
+      <h1 class="fp-page-title">Mis Resultados</h1>
+      <p class="fp-page-subtitle">Estados financieros e indicadores clave de tu negocio</p>
+    </div>
+    <button type="button" class="fp-btn fp-btn-ghost fp-btn-sm" (click)="cargarContabilidad()">
+      <app-icon name="refresh" [size]="16"></app-icon>
+      <span>Actualizar</span>
+    </button>
+  </div>
+
+  <!-- Report cards -->
+  <div class="reports-grid">
+    <button type="button" class="report-card fp-card" (click)="openModal('resultados')">
+      <div class="report-row">
+        <div class="report-icon" style="background: rgba(16,185,129,0.1); color: #10B981;">
+          <app-icon name="trending-up" [size]="24"></app-icon>
+        </div>
+        <div class="report-text">
+          <h3>Estado de Resultados</h3>
+          <p>Ingresos, gastos y utilidad neta</p>
+        </div>
+        <app-icon name="chevron-forward" [size]="20" class="chevron"></app-icon>
+      </div>
+    </button>
+
+    <button type="button" class="report-card fp-card" (click)="openModal('balance')">
+      <div class="report-row">
+        <div class="report-icon" style="background: rgba(79,157,147,0.1); color: #2b3c4d;">
+          <app-icon name="scale" [size]="24"></app-icon>
+        </div>
+        <div class="report-text">
+          <h3>Balance General</h3>
+          <p>Activos, pasivos y patrimonio</p>
+        </div>
+        <app-icon name="chevron-forward" [size]="20" class="chevron"></app-icon>
+      </div>
+    </button>
+
+    <button type="button" class="report-card fp-card" (click)="openModal('flujo')">
+      <div class="report-row">
+        <div class="report-icon" style="background: rgba(43,60,77,0.1); color: #4f9d93;">
+          <app-icon name="water" [size]="24"></app-icon>
+        </div>
+        <div class="report-text">
+          <h3>Flujo de Efectivo</h3>
+          <p>Entradas y salidas de caja</p>
+        </div>
+        <app-icon name="chevron-forward" [size]="20" class="chevron"></app-icon>
+      </div>
+    </button>
+
+    <button type="button" class="report-card fp-card" (click)="openModal('cobrar')">
+      <div class="report-row">
+        <div class="report-icon" style="background: rgba(79,157,147,0.14); color: #356a63;">
+          <app-icon name="receipt" [size]="24"></app-icon>
+        </div>
+        <div class="report-text">
+          <h3>Cuentas por Cobrar</h3>
+          <p>{{ formatCurrency(cuentasPorCobrar) }} pendientes · Subir con IA</p>
+        </div>
+        <app-icon name="chevron-forward" [size]="20" class="chevron"></app-icon>
+      </div>
+    </button>
+  </div>
+
+  <!-- Quick analysis -->
+  <h2 class="analysis-title">Análisis Rápido</h2>
+  <div class="analysis-grid">
+    <div class="fp-card analysis-card">
+      <p class="fp-label">Margen de Utilidad</p>
+      <p class="analysis-val analysis-val--success fp-num">{{ formatPercent(marginUtilidad) }}</p>
+      <p class="analysis-hint">Utilidad neta sobre ingresos totales</p>
+    </div>
+    <div class="fp-card analysis-card">
+      <p class="fp-label">Ratio de Costos y Gastos</p>
+      <p class="analysis-val analysis-val--danger fp-num">{{ formatPercent(ratioGastos) }}</p>
+      <p class="analysis-hint">Costos y gastos sobre ingresos totales</p>
+    </div>
+  </div>
+
+  <!-- Principales Rubros de Ingreso y Gasto -->
+  <div *ngIf="topIncomes.length > 0 || topExpenses.length > 0" class="breakdown-grid">
+    <div class="fp-card" *ngIf="topIncomes.length > 0">
+      <h3 class="breakdown-heading">Principales Ingresos</h3>
+      <div class="breakdown-list">
+        <div *ngFor="let item of topIncomes" class="breakdown-item">
+          <div class="breakdown-row">
+            <span class="breakdown-name">{{ item.category }}</span>
+            <span class="breakdown-amt fp-num" style="color: var(--fp-success);">{{ formatCurrency(item.total) }} <small>({{ item.percent }}%)</small></span>
+          </div>
+          <div class="breakdown-track">
+            <div class="breakdown-fill breakdown-fill--in" [style.width.%]="item.percent"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fp-card" *ngIf="topExpenses.length > 0">
+      <h3 class="breakdown-heading">Principales Costos y Gastos</h3>
+      <div class="breakdown-list">
+        <div *ngFor="let item of topExpenses" class="breakdown-item">
+          <div class="breakdown-row">
+            <span class="breakdown-name">{{ item.category }}</span>
+            <span class="breakdown-amt fp-num" style="color: var(--fp-danger);">{{ formatCurrency(item.total) }} <small>({{ item.percent }}%)</small></span>
+          </div>
+          <div class="breakdown-track">
+            <div class="breakdown-fill breakdown-fill--out" [style.width.%]="item.percent"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Centro de Descargas Oficiales PDF / Excel -->
+  <div class="fp-card" style="margin-top: 20px;">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
+      <div>
+        <h2 style="margin: 0; font-size: 16px; font-weight: 800; color: var(--fp-text);">Descargar Estados Financieros (PDF / Excel)</h2>
+        <p style="margin: 2px 0 0; font-size: 12px; color: var(--fp-text-secondary);">Descarga los mismos reportes oficiales que genera tu contable</p>
+      </div>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+        <button type="button" class="fp-btn fp-btn-sm" [ngClass]="activePreset === 'mes' ? 'fp-btn-primary' : 'fp-btn-ghost'" (click)="setDatePreset('mes')">Este Mes</button>
+        <button type="button" class="fp-btn fp-btn-sm" [ngClass]="activePreset === 'trimestre' ? 'fp-btn-primary' : 'fp-btn-ghost'" (click)="setDatePreset('trimestre')">Trimestre</button>
+        <button type="button" class="fp-btn fp-btn-sm" [ngClass]="activePreset === 'anio' ? 'fp-btn-primary' : 'fp-btn-ghost'" (click)="setDatePreset('anio')">Este Año</button>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px;">
+      <div>
+        <label class="fp-label" style="display: block; margin-bottom: 4px;">Desde</label>
+        <input [(ngModel)]="reportDates.fecha_inicio" (ngModelChange)="activePreset = null" type="date" class="fp-field-input" />
+      </div>
+      <div>
+        <label class="fp-label" style="display: block; margin-bottom: 4px;">Hasta</label>
+        <input [(ngModel)]="reportDates.fecha_fin" (ngModelChange)="activePreset = null" type="date" class="fp-field-input" />
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px;">
+      <div style="padding: 12px; border: 1px solid var(--fp-border); border-radius: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+        <span style="font-size: 13px; font-weight: 700;">Balance General</span>
+        <div style="display: flex; gap: 6px;">
+          <button type="button" class="fp-btn fp-btn-primary fp-btn-sm" [disabled]="!!downloadingKey" (click)="descargarReporte('balance', 'pdf')">
+            {{ downloadingKey === 'balance_pdf' ? '...' : 'PDF' }}
+          </button>
+          <button type="button" class="fp-btn fp-btn-outline fp-btn-sm" [disabled]="!!downloadingKey" (click)="descargarReporte('balance', 'excel')">
+            {{ downloadingKey === 'balance_excel' ? '...' : 'Excel' }}
+          </button>
+        </div>
+      </div>
+
+      <div style="padding: 12px; border: 1px solid var(--fp-border); border-radius: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+        <span style="font-size: 13px; font-weight: 700;">Estado de Resultados</span>
+        <div style="display: flex; gap: 6px;">
+          <button type="button" class="fp-btn fp-btn-primary fp-btn-sm" [disabled]="!!downloadingKey" (click)="descargarReporte('estadoresultados', 'pdf')">
+            {{ downloadingKey === 'estadoresultados_pdf' ? '...' : 'PDF' }}
+          </button>
+          <button type="button" class="fp-btn fp-btn-outline fp-btn-sm" [disabled]="!!downloadingKey" (click)="descargarReporte('estadoresultados', 'excel')">
+            {{ downloadingKey === 'estadoresultados_excel' ? '...' : 'Excel' }}
+          </button>
+        </div>
+      </div>
+
+      <div style="padding: 12px; border: 1px solid var(--fp-border); border-radius: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+        <span style="font-size: 13px; font-weight: 700;">Flujo de Caja</span>
+        <div style="display: flex; gap: 6px;">
+          <button type="button" class="fp-btn fp-btn-primary fp-btn-sm" [disabled]="!!downloadingKey" (click)="descargarReporte('flujocaja', 'pdf')">
+            {{ downloadingKey === 'flujocaja_pdf' ? '...' : 'PDF' }}
+          </button>
+          <button type="button" class="fp-btn fp-btn-outline fp-btn-sm" [disabled]="!!downloadingKey" (click)="descargarReporte('flujocaja', 'excel')">
+            {{ downloadingKey === 'flujocaja_excel' ? '...' : 'Excel' }}
+          </button>
+        </div>
+      </div>
+
+      <div style="padding: 12px; border: 1px solid var(--fp-border); border-radius: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+        <span style="font-size: 13px; font-weight: 700;">Facturas CxC</span>
+        <div style="display: flex; gap: 6px;">
+          <button type="button" class="fp-btn fp-btn-primary fp-btn-sm" [disabled]="!!downloadingKey" (click)="descargarReporte('facturas', 'pdf')">
+            {{ downloadingKey === 'facturas_pdf' ? '...' : 'PDF' }}
+          </button>
+          <button type="button" class="fp-btn fp-btn-outline fp-btn-sm" [disabled]="!!downloadingKey" (click)="descargarReporte('facturas', 'excel')">
+            {{ downloadingKey === 'facturas_excel' ? '...' : 'Excel' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Compatibilidad Peachtree / Sage 50 -->
+    <div style="margin-top: 14px; padding: 14px; border-radius: 14px; border: 1px solid var(--fp-border); background: var(--fp-surface-soft); display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+      <div>
+        <div style="font-size: 13.5px; font-weight: 800; color: var(--fp-text);">Exportar para Peachtree / Sage 50</div>
+        <div style="font-size: 12px; color: var(--fp-text-secondary); margin-top: 2px;">
+          Descarga <code>CHART.CSV</code> y <code>GENERAL.CSV</code> listos para entregar a tu CPA o cargar en Sage 50.
+        </div>
+      </div>
+      <button type="button" class="fp-btn fp-btn-primary fp-btn-sm" (click)="peachtreeModalOpen = true">
+        <app-icon name="book" [size]="15"></app-icon>
+        <span>Peachtree / Sage 50</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Diagnóstico IA -->
+  <div class="fp-card" style="margin-top: 20px;">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 800; color: var(--fp-text);">Diagnóstico Financiero IA</h2>
+        <span
+          *ngIf="aiResultsAnalysis"
+          class="badge"
+          [ngClass]="{
+            'badge-success': aiResultsAnalysis.estado === 'saludable',
+            'badge-warning': aiResultsAnalysis.estado === 'atencion',
+            'badge-danger': aiResultsAnalysis.estado === 'critico'
+          }"
+        >
+          {{ aiResultsAnalysis.estado | uppercase }}
+        </span>
+      </div>
+      <button type="button" class="fp-btn fp-btn-ghost fp-btn-sm" (click)="analizarResultadosConIa()" [disabled]="isAnalyzingResults">
+        <span *ngIf="isAnalyzingResults" class="fp-spinner" aria-hidden="true"></span>
+        <span>{{ isAnalyzingResults ? 'Analizando...' : 'Actualizar diagnóstico' }}</span>
+      </button>
+    </div>
+
+    <p *ngIf="isAnalyzingResults && !aiResultsAnalysis" style="margin: 0; font-size: 13px; color: var(--fp-text-secondary);">
+      La IA está revisando tus ingresos, gastos y movimientos...
+    </p>
+
+    <ng-container *ngIf="aiResultsAnalysis">
+      <p style="margin: 0 0 12px; font-size: 14px; line-height: 1.5; color: var(--fp-text);">
+        {{ aiResultsAnalysis.resumen }}
+      </p>
+      <ul *ngIf="aiResultsAnalysis.recomendaciones.length > 0" style="margin: 0; padding-left: 18px; font-size: 13px; color: var(--fp-text-secondary); display: flex; flex-direction: column; gap: 6px;">
+        <li *ngFor="let rec of aiResultsAnalysis.recomendaciones">{{ rec }}</li>
+      </ul>
+    </ng-container>
+  </div>
+</div>
+
+<app-modal [isOpen]="activeModal !== null" [title]="modalTitle" (closed)="closeModal()">
+  <ng-container *ngIf="activeModal === 'resultados'">
+    <div class="modal-row fp-card">
+      <span class="modal-label">Ingresos Totales</span>
+      <span class="modal-val" style="color: #10B981;">{{ formatCurrency(totalIncome) }}</span>
+    </div>
+    <div class="modal-row fp-card" *ngIf="totalCosts > 0">
+      <span class="modal-label">Costos Directos</span>
+      <span class="modal-val" style="color: #D97706;">-{{ formatCurrency(totalCosts) }}</span>
+    </div>
+    <div class="modal-row fp-card" *ngIf="totalCosts > 0">
+      <span class="modal-label">Utilidad Bruta</span>
+      <span class="modal-val fp-num" style="color: var(--fp-text);">{{ formatCurrency(grossProfit) }}</span>
+    </div>
+    <div class="modal-row fp-card">
+      <span class="modal-label">Gastos Operativos</span>
+      <span class="modal-val fp-num" style="color: var(--fp-danger);">-{{ formatCurrency(totalExpenses) }}</span>
+    </div>
+    <div class="modal-row modal-row--highlight-indigo">
+      <span class="modal-label-white">Utilidad Neta</span>
+      <span class="modal-val-white fp-num">{{ formatCurrency(netProfit) }}</span>
+    </div>
+  </ng-container>
+
+  <ng-container *ngIf="activeModal === 'balance'">
+    <div class="modal-row fp-card">
+      <span class="modal-label">Caja y Bancos</span>
+      <span class="modal-val fp-num" style="color: var(--fp-text);">{{ formatCurrency(cajaYBancos) }}</span>
+    </div>
+    <div class="modal-row fp-card">
+      <span class="modal-label">Cuentas por Cobrar (CxC)</span>
+      <span class="modal-val fp-num" style="color: var(--fp-info);">{{ formatCurrency(cuentasPorCobrar) }}</span>
+    </div>
+    <div class="modal-row fp-card" *ngIf="activosFijos > 0">
+      <span class="modal-label">Activos Fijos (Valor Libros)</span>
+      <span class="modal-val fp-num" style="color: var(--fp-text);">{{ formatCurrency(activosFijos) }}</span>
+    </div>
+    <div class="modal-row fp-card" *ngIf="activosRegistrados > 0">
+      <span class="modal-label">Otros Activos Registrados</span>
+      <span class="modal-val fp-num" style="color: var(--fp-text);">{{ formatCurrency(activosRegistrados) }}</span>
+    </div>
+    <div class="modal-row fp-card">
+      <span class="modal-label"><strong>Total Activos</strong></span>
+      <span class="modal-val fp-num" style="color: var(--fp-text);">{{ formatCurrency(totalAssets) }}</span>
+    </div>
+    <div class="modal-row fp-card" *ngIf="cuentasPorPagar > 0">
+      <span class="modal-label">Cuentas por Pagar (CxP)</span>
+      <span class="modal-val" style="color: var(--fp-warning);">{{ formatCurrency(cuentasPorPagar) }}</span>
+    </div>
+    <div class="modal-row fp-card" *ngIf="impuestosPorPagar > 0">
+      <span class="modal-label">Impuestos por Pagar</span>
+      <span class="modal-val" style="color: var(--fp-warning);">{{ formatCurrency(impuestosPorPagar) }}</span>
+    </div>
+    <div class="modal-row fp-card" *ngIf="pasivosRegistrados > 0">
+      <span class="modal-label">Préstamos y Otros Pasivos</span>
+      <span class="modal-val" style="color: var(--fp-warning);">{{ formatCurrency(pasivosRegistrados) }}</span>
+    </div>
+    <div class="modal-row fp-card">
+      <span class="modal-label"><strong>Total Pasivos</strong></span>
+      <span class="modal-val" style="color: var(--fp-warning);">{{ formatCurrency(totalLiabilities) }}</span>
+    </div>
+    <div class="modal-row modal-row--highlight-indigo">
+      <span class="modal-label-white">Patrimonio Neto</span>
+      <span class="modal-val-white">{{ formatCurrency(totalEquity) }}</span>
+    </div>
+  </ng-container>
+
+  <ng-container *ngIf="activeModal === 'flujo'">
+    <div class="modal-row fp-card">
+      <span class="modal-label">Entradas de Efectivo</span>
+      <span class="modal-val" style="color: #10B981;">{{ formatCurrency(totalIncome) }}</span>
+    </div>
+    <div class="modal-row fp-card">
+      <span class="modal-label">Salidas de Efectivo</span>
+      <span class="modal-val" style="color: #EF4444;">{{ formatCurrency(totalCosts + totalExpenses) }}</span>
+    </div>
+    <div class="modal-row modal-row--highlight-green">
+      <span class="modal-label-white">Flujo Neto</span>
+      <span class="modal-val-white">{{ formatCurrency(netProfit) }}</span>
+    </div>
+  </ng-container>
+
+  <ng-container *ngIf="activeModal === 'cobrar'">
+    <!-- Escáner IA de factura por cobrar -->
+    <input #invoiceAiInput type="file" accept="image/*" hidden (change)="onInvoiceImageSelected($event)" />
+    <button
+      type="button"
+      class="fp-btn fp-btn-outline fp-btn-block"
+      style="margin-bottom: 14px;"
+      (click)="invoiceAiInput.click()"
+      [disabled]="isScanningInvoice"
+    >
+      <span *ngIf="isScanningInvoice" class="fp-spinner" aria-hidden="true"></span>
+      <app-icon *ngIf="!isScanningInvoice" name="sparkles" [size]="16"></app-icon>
+      <span>{{ isScanningInvoice ? 'Leyendo factura con IA...' : 'Escanear factura emitida con IA' }}</span>
+    </button>
+
+    <!-- Formulario -->
+    <div class="fp-card" style="margin-bottom: 14px; display: flex; flex-direction: column; gap: 10px;">
+      <div>
+        <label class="fp-label" style="display: block; margin-bottom: 4px;">Cliente / Deudor</label>
+        <input [(ngModel)]="newInvoice.cliente_final" type="text" placeholder="Ej. Empresa ABC" style="width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--fp-border); font-size: 13px;" />
+      </div>
+      <div>
+        <label class="fp-label" style="display: block; margin-bottom: 4px;">Concepto</label>
+        <input [(ngModel)]="newInvoice.concepto" type="text" placeholder="Ej. Servicios de consultoría" style="width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--fp-border); font-size: 13px;" />
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+        <div>
+          <label class="fp-label" style="display: block; margin-bottom: 4px;">Emisión</label>
+          <input [(ngModel)]="newInvoice.fecha_emision" type="date" style="width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--fp-border); font-size: 12px;" />
+        </div>
+        <div>
+          <label class="fp-label" style="display: block; margin-bottom: 4px;">Vencimiento</label>
+          <input [(ngModel)]="newInvoice.fecha_vencimiento" type="date" style="width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--fp-border); font-size: 12px;" />
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+        <div>
+          <label class="fp-label" style="display: block; margin-bottom: 4px;">Subtotal ($)</label>
+          <input [(ngModel)]="newInvoice.subtotal" type="number" min="0" step="0.01" style="width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--fp-border); font-size: 13px;" />
+        </div>
+        <div>
+          <label class="fp-label" style="display: block; margin-bottom: 4px;">IVA (%)</label>
+          <input [(ngModel)]="newInvoice.iva_porcentaje" type="number" min="0" step="0.01" style="width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--fp-border); font-size: 13px;" />
+        </div>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <button *ngIf="editingInvoiceId" type="button" class="fp-btn fp-btn-ghost" (click)="cancelarEdicionFactura()">Cancelar</button>
+        <button
+          type="button"
+          class="fp-btn fp-btn-primary fp-btn-block"
+          (click)="crearCuentaPorCobrar()"
+          [disabled]="isSavingInvoice"
+        >
+          {{ isSavingInvoice ? 'Guardando...' : (editingInvoiceId ? 'Guardar Cambios' : 'Guardar Cuenta por Cobrar') }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Lista de facturas -->
+    <div *ngIf="facturas.length > 0" style="display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow-y: auto;">
+      <div *ngFor="let f of facturas" class="fp-card" style="padding: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+        <div style="min-width: 0; flex: 1;">
+          <p style="margin: 0; font-size: 13px; font-weight: 700; color: var(--fp-text);">{{ f.cliente_final }}</p>
+          <p style="margin: 2px 0 0; font-size: 11px; color: var(--fp-text-secondary);">{{ f.concepto }} · Vence {{ f.fecha_vencimiento | date:'shortDate' }}</p>
+          <span
+            class="badge"
+            style="margin-top: 4px;"
+            [ngClass]="{
+              'badge-warning': (f.estado || '').toLowerCase() === 'pendiente',
+              'badge-danger': (f.estado || '').toLowerCase() === 'vencida',
+              'badge-success': (f.estado || '').toLowerCase() === 'pagada'
+            }"
+          >
+            {{ f.estado }}
+          </span>
+        </div>
+        <div style="text-align: right; flex-shrink: 0;">
+          <p style="margin: 0; font-size: 14px; font-weight: 800; color: var(--fp-text);">{{ formatCurrency(f.total) }}</p>
+          <div style="display: flex; gap: 4px; justify-content: flex-end; margin-top: 4px; flex-wrap: wrap;">
+            <button type="button" class="fp-btn fp-btn-ghost fp-btn-sm" (click)="descargarFacturaPDF(f)">PDF</button>
+            <button type="button" class="fp-btn fp-btn-ghost fp-btn-sm" (click)="editarFactura(f)">Editar</button>
+            <button *ngIf="(f.estado || '').toLowerCase() !== 'pagada'" type="button" class="fp-btn fp-btn-ghost fp-btn-sm" (click)="marcarFacturaCobrada(f)">Cobrar</button>
+            <button type="button" class="fp-btn fp-btn-danger-ghost fp-btn-sm" (click)="solicitarEliminarFactura(f)">
+              <app-icon name="trash" [size]="14"></app-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</app-modal>
+
+<app-modal [isOpen]="pendingDeleteInvoice !== null" title="Confirmar eliminación" maxWidth="420px" (closed)="pendingDeleteInvoice = null">
+  <p class="fp-confirm-text">
+    ¿Seguro que deseas eliminar la factura de <strong>{{ pendingDeleteInvoice?.cliente_final }}</strong>? Esta acción no se puede deshacer.
+  </p>
+  <div class="fp-confirm-actions">
+    <button type="button" class="fp-btn fp-btn-ghost fp-btn-sm" (click)="pendingDeleteInvoice = null">Cancelar</button>
+    <button type="button" class="fp-btn fp-btn-danger fp-btn-sm" (click)="confirmarEliminarFactura()">Eliminar factura</button>
+  </div>
+</app-modal>
+
+<app-peachtree-modal
+  [isOpen]="peachtreeModalOpen"
+  [clientId]="idcliente"
+  [tenantId]="idcreador"
+  [allowImport]="true"
+  initialTab="import"
+  (closed)="peachtreeModalOpen = false"
+  (imported)="cargarContabilidad()"
+></app-peachtree-modal>

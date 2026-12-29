@@ -1,0 +1,148 @@
+<main class="login-shell">
+  <section class="login-brand-panel" aria-hidden="true">
+    <div class="brand-glow brand-glow--a"></div>
+    <div class="brand-glow brand-glow--b"></div>
+
+    <div class="brand-content">
+      <div class="brand-header">
+        <img src="assets/logo-icon.svg" alt="NOX" class="brand-mark" />
+        <span class="brand-pill">ECOSISTEMA CONTABLE 2.0</span>
+      </div>
+      <h1>NOX</h1>
+      <p class="brand-tagline">
+        {{ mode === 'client'
+          ? 'Tu contabilidad clara, en tiempo real y sincronizada con tu despacho desde cualquier dispositivo.'
+          : 'Gestiona la cartera de clientes, documentos, libro diario y reportes oficiales de tu despacho.' }}
+      </p>
+
+      <ul class="brand-features">
+        <li>
+          <span class="feat-check"><app-icon name="checkmark" [size]="14"></app-icon></span>
+          <span>Estados financieros, balance cuadrado y flujo de caja en vivo</span>
+        </li>
+        <li>
+          <span class="feat-check"><app-icon name="checkmark" [size]="14"></app-icon></span>
+          <span>Envío y revisión de comprobantes con inteligencia artificial</span>
+        </li>
+        <li>
+          <span class="feat-check"><app-icon name="checkmark" [size]="14"></app-icon></span>
+          <span>Reportes oficiales en PDF y Excel listos con un clic</span>
+        </li>
+      </ul>
+
+      <div class="brand-trust">
+        <app-icon name="shield" [size]="16"></app-icon>
+        <span>Conexión cifrada · Acceso web para PC y móvil</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="login-form-panel">
+    <div class="mobile-logo">
+      <img src="assets/logo-icon.svg" alt="NOX" class="mobile-logo-img" />
+      <h1 class="app-title">NOX</h1>
+      <p class="app-subtitle">Contabilidad Colaborativa</p>
+    </div>
+
+    <form class="form-card" [formGroup]="loginForm" (ngSubmit)="login()" novalidate>
+      <div class="mode-switch" role="tablist" aria-label="Tipo de acceso">
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="mode === 'client'"
+          class="mode-btn"
+          [class.mode-btn--active]="mode === 'client'"
+          (click)="setMode('client')"
+        >
+          <app-icon name="person-circle" [size]="16"></app-icon>
+          <span>Portal Cliente</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="mode === 'staff'"
+          class="mode-btn"
+          [class.mode-btn--active]="mode === 'staff'"
+          (click)="setMode('staff')"
+        >
+          <app-icon name="briefcase" [size]="16"></app-icon>
+          <span>Equipo Contable</span>
+        </button>
+      </div>
+
+      <h2>Iniciar Sesión</h2>
+      <p class="form-subtitle">
+        {{ mode === 'client'
+          ? 'Consulta tus resultados, movimientos y envía documentos a tu contable.'
+          : 'Accede a tu cartera de clientes, expedientes y libros contables.' }}
+      </p>
+
+      <div class="input-group">
+        <label for="email">{{ mode === 'client' ? 'Correo electrónico o usuario' : 'Usuario del despacho' }}</label>
+        <div class="input-wrapper">
+          <span class="input-icon">
+            <app-icon [name]="mode === 'client' ? 'mail' : 'person-circle'" [size]="18"></app-icon>
+          </span>
+          <input
+            id="email"
+            name="email"
+            type="text"
+            formControlName="email"
+            autocomplete="username"
+            spellcheck="false"
+            enterkeyhint="next"
+            [placeholder]="mode === 'client' ? 'correo@empresa.com o usuario' : 'Tu usuario asignado'"
+            required
+          />
+        </div>
+        <p class="field-error" *ngIf="loginForm.get('email')?.touched && loginForm.get('email')?.invalid">
+          Ingresa tu correo electrónico o usuario.
+        </p>
+      </div>
+
+      <div class="input-group">
+        <label for="password">Contraseña</label>
+        <div class="input-wrapper">
+          <span class="input-icon">
+            <app-icon name="lock-closed" [size]="18"></app-icon>
+          </span>
+          <input
+            id="password"
+            name="password"
+            [type]="showPassword ? 'text' : 'password'"
+            formControlName="password"
+            autocomplete="current-password"
+            enterkeyhint="done"
+            placeholder="Ingresa tu contraseña"
+            required
+          />
+          <button
+            type="button"
+            class="toggle-pw-btn"
+            [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+            (click)="togglePassword()"
+          >
+            <app-icon [name]="showPassword ? 'eye-off' : 'eye'" [size]="18"></app-icon>
+          </button>
+        </div>
+        <p class="field-error" *ngIf="loginForm.get('password')?.touched && loginForm.get('password')?.invalid">
+          La contraseña es requerida.
+        </p>
+      </div>
+
+      <div class="error-msg" *ngIf="error" role="alert">
+        <app-icon name="alert-circle" [size]="16"></app-icon>
+        <span>{{ error }}</span>
+      </div>
+
+      <button type="submit" class="fp-btn fp-btn-primary fp-btn-lg fp-btn-block login-btn" [disabled]="isLoading">
+        <span class="fp-spinner" *ngIf="isLoading" aria-hidden="true"></span>
+        <span>{{ isLoading ? 'Verificando acceso...' : 'Entrar a NOX' }}</span>
+      </button>
+
+      <p class="form-foot-hint">
+        ¿Problemas para ingresar? Contacta a tu despacho contable para restablecer tus credenciales.
+      </p>
+    </form>
+  </section>
+</main>

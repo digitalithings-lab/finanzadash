@@ -1,0 +1,95 @@
+<div class="workspace-shell">
+  <aside class="workspace-sidebar" aria-label="Navegación del espacio de trabajo">
+    <div class="ws-brand">
+      <img src="assets/logo-icon.svg" alt="NOX" style="width: 32px; height: 32px;" />
+      <div>
+        <span class="ws-brand-name">NOX</span>
+        <span class="ws-brand-sub">Espacio Contable</span>
+      </div>
+    </div>
+
+    <button type="button" class="back-btn" (click)="goBack()">
+      <app-icon name="arrow-back" [size]="16"></app-icon>
+      <span>Cartera de Clientes</span>
+    </button>
+
+    <div class="client-badge" *ngIf="client">
+      <div class="client-badge-avatar">
+        {{ client.name.charAt(0).toUpperCase() }}
+      </div>
+      <div class="client-badge-info">
+        <p class="client-biz">{{ client.name }}</p>
+        <p class="client-contact">{{ client.email || client.usuario || 'Expediente activo' }}</p>
+      </div>
+    </div>
+
+    <nav class="workspace-nav" aria-label="Secciones del cliente">
+      <a class="nav-link" routerLink="dashboard" routerLinkActive="nav-link--active" ariaCurrentWhenActive="page">
+        <app-icon name="analytics" [size]="19"></app-icon>
+        <span>Resumen</span>
+      </a>
+      <a class="nav-link" routerLink="docs" routerLinkActive="nav-link--active" ariaCurrentWhenActive="page">
+        <app-icon name="folder-open" [size]="19"></app-icon>
+        <span>Documentos</span>
+      </a>
+      <a class="nav-link" routerLink="ledger" routerLinkActive="nav-link--active" ariaCurrentWhenActive="page">
+        <app-icon name="book" [size]="19"></app-icon>
+        <span>Libro Diario</span>
+      </a>
+      <a class="nav-link" routerLink="reports" routerLinkActive="nav-link--active" ariaCurrentWhenActive="page">
+        <app-icon name="bar-chart" [size]="19"></app-icon>
+        <span>Reportes PDF</span>
+      </a>
+      <button type="button" class="nav-link" (click)="peachtreeModalOpen = true">
+        <app-icon name="cloud-upload" [size]="19"></app-icon>
+        <span>Peachtree / Sage 50</span>
+      </button>
+    </nav>
+
+    <div class="ws-footer">
+      <button type="button" class="nav-link" (click)="theme.toggleQuick()">
+        <app-icon [name]="theme.resolvedScheme === 'dark' ? 'sun' : 'moon'" [size]="18"></app-icon>
+        <span>{{ theme.resolvedScheme === 'dark' ? 'Modo claro' : 'Modo oscuro' }}</span>
+      </button>
+      <button type="button" class="nav-link nav-link--danger" (click)="logout()">
+        <app-icon name="log-out" [size]="18"></app-icon>
+        <span>Cerrar sesión</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="workspace-main">
+    <!-- Mobile Topbar -->
+    <header class="mobile-workspace-header">
+      <div class="mobile-top-row">
+        <button type="button" class="back-icon-btn" aria-label="Volver a cartera" (click)="goBack()">
+          <app-icon name="arrow-back" [size]="19"></app-icon>
+        </button>
+        <span class="mobile-biz-name">{{ client?.name || 'Espacio de Trabajo' }}</span>
+        <button type="button" class="back-icon-btn" aria-label="Cambiar tema" (click)="theme.toggleQuick()">
+          <app-icon [name]="theme.resolvedScheme === 'dark' ? 'sun' : 'moon'" [size]="17"></app-icon>
+        </button>
+      </div>
+      <nav class="mobile-tabs" aria-label="Pestañas del cliente">
+        <a class="mobile-tab" routerLink="dashboard" routerLinkActive="mobile-tab--active">Resumen</a>
+        <a class="mobile-tab" routerLink="docs" routerLinkActive="mobile-tab--active">Docs</a>
+        <a class="mobile-tab" routerLink="ledger" routerLinkActive="mobile-tab--active">Diario</a>
+        <a class="mobile-tab" routerLink="reports" routerLinkActive="mobile-tab--active">Reportes</a>
+        <button type="button" class="mobile-tab" style="background:none; border:0; cursor:pointer;" (click)="peachtreeModalOpen = true">Peachtree</button>
+      </nav>
+    </header>
+
+    <main class="workspace-content">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>
+
+<app-peachtree-modal
+  [isOpen]="peachtreeModalOpen"
+  [clientId]="client?.id || ''"
+  [tenantId]="tenantId"
+  [allowImport]="true"
+  initialTab="import"
+  (closed)="peachtreeModalOpen = false"
+></app-peachtree-modal>

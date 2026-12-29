@@ -1,0 +1,245 @@
+<input #docUploadInput type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.xlsx,.xls,.csv,.doc,.docx" multiple hidden (change)="onUploadSelected($event)" />
+
+<div class="fp-page-container">
+  <div class="fp-page-header">
+    <div>
+      <h1 class="fp-page-title">Mis Documentos</h1>
+      <p class="fp-page-subtitle">Archivos enviados a tu contable y estado de procesamiento</p>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="fp-btn fp-btn-ghost fp-btn-sm" (click)="documentos()">
+        <app-icon name="refresh" [size]="16"></app-icon>
+        <span>Actualizar</span>
+      </button>
+      <button type="button" class="fp-btn fp-btn-primary" [disabled]="isUploading" (click)="docUploadInput.click()">
+        <span *ngIf="isUploading" class="fp-spinner" aria-hidden="true"></span>
+        <app-icon *ngIf="!isUploading" name="cloud-upload" [size]="18"></app-icon>
+        <span>{{ isUploading ? 'Subiendo...' : 'Subir Documento' }}</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- KPI strip -->
+  <div class="doc-kpi-grid">
+    <div class="fp-card doc-kpi">
+      <p class="fp-label">Total Enviados</p>
+      <p class="doc-kpi-val fp-num">{{ totalDocs }}</p>
+    </div>
+    <div class="fp-card doc-kpi">
+      <p class="fp-label">Pendientes</p>
+      <p class="doc-kpi-val fp-num" style="color: var(--fp-warning);">{{ pendingDocs }}</p>
+    </div>
+    <div class="fp-card doc-kpi">
+      <p class="fp-label">En Revisión</p>
+      <p class="doc-kpi-val fp-num" style="color: var(--fp-info);">{{ reviewDocs }}</p>
+    </div>
+    <div class="fp-card doc-kpi">
+      <p class="fp-label">Procesados</p>
+      <p class="doc-kpi-val fp-num" style="color: var(--fp-success);">{{ processedDocs }}</p>
+    </div>
+  </div>
+
+  <!-- Dropzone de subida rápida -->
+  <div
+    class="fp-card dropzone-box"
+    [class.dropzone-box--active]="isDraggingOver"
+    (click)="docUploadInput.click()"
+    (dragover)="onDragOver($event)"
+    (dragleave)="onDragLeave($event)"
+    (drop)="onFileDrop($event)"
+  >
+    <app-icon name="cloud-upload" [size]="22"></app-icon>
+    <span>{{ isUploading ? 'Subiendo archivos...' : 'Arrastra y suelta facturas, PDF, imágenes, Excel o Word aquí, o haz clic para seleccionar' }}</span>
+  </div>
+
+  <!-- Search + Status filter -->
+  <div class="doc-toolbar">
+    <div class="search-bar fp-card">
+      <app-icon name="search" [size]="18" class="search-icon"></app-icon>
+      <input
+        type="search"
+        [(ngModel)]="searchQuery"
+        placeholder="Buscar documento por nombre..."
+        aria-label="Buscar documento"
+      />
+    </div>
+    <select [(ngModel)]="statusFilter" aria-label="Filtrar por estado" class="status-select">
+      <option value="all">Todos los estados</option>
+      <option value="1">Pendientes</option>
+      <option value="2">En revisión</option>
+      <option value="3">Procesados</option>
+    </select>
+  </div>
+
+  <!-- Skeleton while loading -->
+  <ng-container *ngIf="cargando">
+    <div class="docs-grid">
+      <div *ngFor="let i of [1, 2, 3]" class="fp-card doc-card">
+        <div class="doc-row">
+          <div class="fp-skeleton" style="width: 44px; height: 44px; border-radius: 12px;"></div>
+          <div style="flex: 1;">
+            <div class="fp-skeleton" style="width: 60%; height: 14px; margin-bottom: 8px;"></div>
+            <div class="fp-skeleton" style="width: 35%; height: 11px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- Empty state -->
+  <div *ngIf="!cargando && filteredDocs.length === 0" class="fp-card empty-state">
+    <app-icon name="folder-open" [size]="42"></app-icon>
+    <p>{{ searchQuery || statusFilter !== 'all' ? 'No se encontraron documentos con ese filtro.' : 'Aún no tienes documentos registrados.' }}</p>
+  </div>
+
+  <!-- Documents list -->
+  <div *ngIf="!cargando && filteredDocs.length > 0" class="docs-grid">
+    <div *ngFor="let doc of filteredDocs" class="fp-card doc-card">
+      <div class="doc-row">
+        <div class="doc-icon-box" [style.background]="getColor(doc.nombre) + '1A'" [style.color]="getColor(doc.nombre)">
+          <app-icon [name]="getIcono(doc.nombre)" [size]="22"></app-icon>
+        </div>
+        <div class="doc-info">
+          <p class="doc-name" [title]="doc.nombre">{{ doc.nombre }}</p>
+          <div class="doc-meta-row">
+            <span class="doc-date">{{ doc.fecha_creacion | date: 'mediumDate' }}</span>
+            <span class="badge" [ngClass]="getStatusClass(doc.status)">{{ getStatusLabel(doc.status) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="doc-actions-row">
+        <button
+          *ngIf="canPreview(doc)"
+          type="button"
+          class="fp-btn fp-btn-ghost fp-btn-sm"
+          [disabled]="previewingDocId === (doc.id || doc.nombre)"
+          (click)="verVistaPrevia(doc)"
+        >
+          <app-icon name="eye" [size]="15"></app-icon>
+          <span>{{ previewingDocId === (doc.id || doc.nombre) ? '...' : 'Ver' }}</span>
+        </button>
+        <button
+          type="button"
+          class="fp-btn fp-btn-ghost fp-btn-sm"
+          [disabled]="analyzingDocId === (doc.id || doc.nombre)"
+          (click)="analizarDocumentoConIa(doc)"
+        >
+          <span *ngIf="analyzingDocId === (doc.id || doc.nombre)" class="fp-spinner" aria-hidden="true"></span>
+          <app-icon *ngIf="analyzingDocId !== (doc.id || doc.nombre)" name="sparkles" [size]="14"></app-icon>
+          <span>{{ analyzingDocId === (doc.id || doc.nombre) ? 'Analizando...' : 'IA' }}</span>
+        </button>
+        <button
+          type="button"
+          class="fp-btn fp-btn-ghost fp-btn-sm"
+          title="Renombrar documento"
+          (click)="openEditDoc(doc)"
+        >
+          <app-icon name="pencil" [size]="15"></app-icon>
+        </button>
+        <button
+          type="button"
+          class="fp-btn fp-btn-ghost fp-btn-sm download-btn"
+          [attr.aria-label]="'Descargar ' + doc.nombre"
+          (click)="descargar(doc)"
+        >
+          <app-icon name="cloud-download" [size]="17"></app-icon>
+        </button>
+        <button
+          type="button"
+          class="fp-btn fp-btn-danger-ghost fp-btn-sm"
+          title="Eliminar documento"
+          (click)="solicitarEliminarDoc(doc)"
+        >
+          <app-icon name="trash" [size]="15"></app-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Vista previa inline -->
+<app-modal [isOpen]="previewDoc !== null" [title]="previewDoc?.name || 'Vista Previa'" maxWidth="840px" (closed)="closePreview()">
+  <ng-container *ngIf="previewDoc">
+    <div class="preview-stage">
+      <img *ngIf="previewDoc.kind === 'image'" [src]="previewDoc.safeUrl" [alt]="previewDoc.name" class="preview-img" />
+      <iframe *ngIf="previewDoc.kind === 'pdf'" [src]="previewDoc.safeUrl" class="preview-pdf" title="Vista previa PDF"></iframe>
+      <p *ngIf="previewDoc.kind === 'other'" class="fp-confirm-text">Este formato no admite vista previa en navegador.</p>
+    </div>
+    <div class="fp-confirm-actions" style="margin-top: 14px;">
+      <button type="button" class="fp-btn fp-btn-outline fp-btn-sm" (click)="descargar(previewDoc.doc)">
+        <app-icon name="cloud-download" [size]="15"></app-icon>
+        <span>Descargar archivo</span>
+      </button>
+      <button type="button" class="fp-btn fp-btn-primary fp-btn-sm" (click)="closePreview()">Cerrar</button>
+    </div>
+  </ng-container>
+</app-modal>
+
+<!-- Análisis IA -->
+<app-modal [isOpen]="aiDocInsight !== null" [title]="'Análisis IA: ' + (aiDocInsight?.fileName || '')" (closed)="closeAiModal()">
+  <ng-container *ngIf="aiDocInsight">
+    <div class="fp-card" style="margin-bottom: 12px;">
+      <p class="fp-label" style="margin: 0 0 4px;">Tipo de Cuenta y Categoría</p>
+      <p style="margin: 0; font-weight: 700; color: var(--fp-text);">
+        {{ aiDocInsight.accountType }} · {{ aiDocInsight.category }}
+      </p>
+    </div>
+    <div class="fp-card" style="margin-bottom: 12px;" *ngIf="aiDocInsight.amount > 0">
+      <p class="fp-label" style="margin: 0 0 4px;">{{ aiDocInsight.amountLabel || 'Monto Detectado' }}</p>
+      <p style="margin: 0; font-size: 22px; font-weight: 800; color: var(--fp-secondary);" class="fp-num">
+        {{ aiDocInsight.amount | currency:'USD':'symbol':'1.2-2' }}
+      </p>
+    </div>
+    <div
+      *ngIf="aiDocInsight.breakdown && aiDocInsight.breakdown.length > 0"
+      style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px;"
+    >
+      <div
+        *ngFor="let item of aiDocInsight.breakdown"
+        class="fp-card"
+        style="padding: 10px 12px; margin: 0;"
+      >
+        <p class="fp-label" style="margin: 0 0 2px; font-size: 10px;">{{ item.label }}</p>
+        <p style="margin: 0; font-size: 13px; font-weight: 700; color: var(--fp-text);" class="fp-num">{{ item.value }}</p>
+      </div>
+    </div>
+    <div class="fp-card" style="margin-bottom: 12px;">
+      <p class="fp-label" style="margin: 0 0 4px;">Descripción</p>
+      <p style="margin: 0; font-size: 14px; color: var(--fp-text);">{{ aiDocInsight.description }}</p>
+    </div>
+    <p *ngIf="aiDocInsight.reasoning" style="font-size: 13px; color: var(--fp-text-secondary); margin: 0;">
+      {{ aiDocInsight.reasoning }}
+    </p>
+  </ng-container>
+</app-modal>
+
+<!-- Renombrar -->
+<app-modal [isOpen]="editingDoc !== null" title="Renombrar Documento" (closed)="editingDoc = null">
+  <ng-container *ngIf="editingDoc">
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <div>
+        <label class="fp-label" style="display: block; margin-bottom: 6px;">Nombre del archivo</label>
+        <input [(ngModel)]="editingDoc.nombre" type="text" class="fp-field-input" />
+      </div>
+      <div class="fp-confirm-actions">
+        <button type="button" class="fp-btn fp-btn-ghost fp-btn-sm" (click)="editingDoc = null">Cancelar</button>
+        <button type="button" class="fp-btn fp-btn-primary fp-btn-sm" [disabled]="isSavingDoc" (click)="saveEditDoc()">
+          {{ isSavingDoc ? 'Guardando...' : 'Guardar Cambios' }}
+        </button>
+      </div>
+    </div>
+  </ng-container>
+</app-modal>
+
+<!-- Confirmar eliminación -->
+<app-modal [isOpen]="pendingDeleteDoc !== null" title="Eliminar documento" maxWidth="420px" (closed)="pendingDeleteDoc = null">
+  <p class="fp-confirm-text">
+    ¿Seguro que deseas eliminar <strong>{{ pendingDeleteDoc?.nombre }}</strong>? Esta acción no se puede deshacer.
+  </p>
+  <div class="fp-confirm-actions">
+    <button type="button" class="fp-btn fp-btn-ghost fp-btn-sm" (click)="pendingDeleteDoc = null">Cancelar</button>
+    <button type="button" class="fp-btn fp-btn-danger fp-btn-sm" (click)="confirmarEliminarDoc()">Eliminar</button>
+  </div>
+</app-modal>

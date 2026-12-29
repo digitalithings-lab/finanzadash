@@ -1,0 +1,84 @@
+<div class="entry-shell">
+  <header class="entry-header">
+    <div class="entry-header-inner">
+      <button type="button" class="fp-btn fp-btn-ghost fp-btn-sm" (click)="goBack()">
+        <app-icon name="arrow-back" [size]="18"></app-icon>
+        <span>Atrás</span>
+      </button>
+      <h1>Nuevo Asiento · {{ clientName }}</h1>
+      <span style="width: 72px;"></span>
+    </div>
+  </header>
+
+  <main class="entry-main">
+    <form class="fp-card entry-card" [formGroup]="form" (ngSubmit)="saveTransaction()" novalidate>
+      <div class="field-block">
+        <span class="section-label">Naturaleza de la Cuenta</span>
+        <div class="type-chips" role="radiogroup" aria-label="Naturaleza de la Cuenta">
+          <button
+            *ngFor="let t of transactionTypes"
+            type="button"
+            class="type-chip"
+            [attr.aria-pressed]="form.get('type')?.value === t.value"
+            [style.background]="form.get('type')?.value === t.value ? t.color : 'var(--fp-surface)'"
+            [style.color]="form.get('type')?.value === t.value ? '#FFFFFF' : 'var(--fp-text-secondary)'"
+            [style.borderColor]="t.color"
+            (click)="selectType(t.value)"
+          >
+            {{ t.label }}
+          </button>
+        </div>
+      </div>
+
+      <div class="field-block">
+        <label class="fp-label" for="tx-title">Descripción del Movimiento</label>
+        <input
+          id="tx-title"
+          type="text"
+          class="fp-field-input"
+          formControlName="title"
+          placeholder="Ej: Pago a proveedor, Factura de servicio..."
+          required
+        />
+        <p class="field-error" *ngIf="form.get('title')?.touched && form.get('title')?.invalid">
+          La descripción es requerida.
+        </p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;" class="field-block">
+        <div>
+          <label class="fp-label" for="tx-fecha">Fecha</label>
+          <input id="tx-fecha" type="date" class="fp-field-input" formControlName="fecha" required />
+        </div>
+        <div>
+          <label class="fp-label" for="tx-amount">Monto (USD)</label>
+          <input
+            id="tx-amount"
+            type="number"
+            step="0.01"
+            class="fp-field-input"
+            formControlName="amount"
+            placeholder="0.00"
+            required
+          />
+          <p class="field-error" *ngIf="form.get('amount')?.touched && form.get('amount')?.invalid">
+            Ingresa un monto válido.
+          </p>
+        </div>
+      </div>
+
+      <div class="field-block">
+        <label class="fp-label" for="tx-category">Categoría Contable</label>
+        <select id="tx-category" class="fp-field-input" formControlName="idcategoria">
+          <option *ngFor="let c of filteredCategories" [value]="c.id">{{ c.nombre }} ({{ c.tipo }})</option>
+          <option *ngIf="filteredCategories.length === 0" value="">Se creará categoría automática</option>
+        </select>
+      </div>
+
+      <button type="submit" class="fp-btn fp-btn-primary fp-btn-lg fp-btn-block submit-btn" [disabled]="saving">
+        <span class="fp-spinner" *ngIf="saving" aria-hidden="true"></span>
+        <span>{{ saving ? 'Guardando...' : 'Guardar Asiento Contable' }}</span>
+      </button>
+    </form>
+  </main>
+</div>

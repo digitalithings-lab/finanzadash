@@ -1,0 +1,246 @@
+.workspace-shell {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: var(--fp-sidebar-width) 1fr;
+  background: var(--fp-bg);
+}
+
+.workspace-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  background: var(--fp-surface);
+  border-right: 1px solid var(--fp-border);
+  padding: 18px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ws-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 6px 6px;
+}
+
+.ws-brand-name {
+  display: block;
+  font-family: 'Outfit', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--fp-text);
+  line-height: 1.1;
+}
+
+.ws-brand-sub {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--fp-secondary);
+}
+
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--fp-border);
+  background: var(--fp-bg);
+  color: var(--fp-text-secondary);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+
+  &:hover {
+    background: var(--fp-surface-muted);
+    color: var(--fp-text);
+  }
+}
+
+.client-badge {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 12px;
+  background: var(--fp-primary-soft);
+  border: 1px solid var(--fp-border-subtle);
+  border-radius: 14px;
+}
+
+.client-badge-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #24384D, #3D9A8F);
+  color: #FFFFFF;
+  font-size: 15px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.client-badge-info {
+  min-width: 0;
+}
+
+.client-biz {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--fp-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.client-contact {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  color: var(--fp-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.workspace-nav {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ws-footer {
+  padding-top: 10px;
+  border-top: 1px solid var(--fp-border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 11px 13px;
+  border-radius: 12px;
+  border: 0;
+  background: transparent;
+  color: var(--fp-text-secondary);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  text-align: left;
+
+  &:hover {
+    background: var(--fp-surface-muted);
+    color: var(--fp-text);
+  }
+
+  &--active {
+    background: var(--fp-primary-soft);
+    color: var(--fp-primary);
+    font-weight: 700;
+  }
+
+  &--danger {
+    color: var(--fp-danger);
+
+    &:hover {
+      background: var(--fp-danger-soft);
+      color: var(--fp-danger);
+    }
+  }
+}
+
+.workspace-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.mobile-workspace-header {
+  display: none;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--fp-glass);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--fp-border);
+}
+
+.mobile-top-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+}
+
+.back-icon-btn {
+  background: var(--fp-surface-muted);
+  border: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--fp-text);
+  cursor: pointer;
+}
+
+.mobile-biz-name {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--fp-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mobile-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid var(--fp-border-subtle);
+}
+
+.mobile-tab {
+  text-align: center;
+  padding: 10px 4px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--fp-text-secondary);
+  text-decoration: none;
+  border-bottom: 2.5px solid transparent;
+
+  &--active {
+    color: var(--fp-primary);
+    border-bottom-color: var(--fp-primary);
+  }
+}
+
+.workspace-content {
+  flex: 1;
+}
+
+@media (max-width: 1023px) {
+  .workspace-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .workspace-sidebar {
+    display: none;
+  }
+
+  .mobile-workspace-header {
+    display: block;
+  }
+}

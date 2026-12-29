@@ -1,0 +1,129 @@
+<input #staffUpload type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.xlsx,.xls,.csv,.doc,.docx" multiple hidden (change)="onUpload($event)" />
+
+<div class="fp-page-container">
+  <div class="fp-page-header">
+    <div>
+      <h1 class="fp-page-title">Documentos del Expediente</h1>
+      <p class="fp-page-subtitle">Comprobantes enviados por {{ client?.name || 'el cliente' }} — revisa, descarga o marca como procesados</p>
+    </div>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <button type="button" class="fp-btn fp-btn-ghost fp-btn-sm" (click)="loadDocs()">
+        <app-icon name="refresh" [size]="16"></app-icon>
+        <span>Actualizar</span>
+      </button>
+      <button type="button" class="fp-btn fp-btn-outline fp-btn-sm" (click)="peachtreeModalOpen = true">
+        <app-icon name="book" [size]="16"></app-icon>
+        <span>Traer de Peachtree</span>
+      </button>
+      <button type="button" class="fp-btn fp-btn-primary fp-btn-sm" [disabled]="uploading" (click)="staffUpload.click()">
+        <app-icon name="cloud-upload" [size]="16"></app-icon>
+        <span>{{ uploading ? 'Subiendo...' : 'Subir al Expediente' }}</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Search + Filter -->
+  <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px;">
+    <div class="fp-card" style="flex: 1; min-width: 220px; padding: 10px 14px; display: flex; align-items: center; gap: 8px;">
+      <app-icon name="search" [size]="17" style="color: var(--fp-text-muted);"></app-icon>
+      <input type="search" [(ngModel)]="searchQuery" placeholder="Buscar archivo..." style="border:0; outline:none; background:transparent; flex:1; color: var(--fp-text); font-size:13.5px;" />
+    </div>
+    <select [(ngModel)]="statusFilter" class="fp-field-input" style="width: auto; min-width: 170px;">
+      <option value="all">Todos los estados ({{ docs.length }})</option>
+      <option value="1">Pendientes</option>
+      <option value="2">En revisión</option>
+      <option value="3">Procesados</option>
+    </select>
+  </div>
+
+  <div *ngIf="loading" class="docs-list">
+    <div *ngFor="let s of [1,2,3]" class="fp-card" style="margin-bottom: 10px;">
+      <div class="fp-skeleton" style="width: 50%; height: 16px; margin-bottom: 8px;"></div>
+      <div class="fp-skeleton" style="width: 30%; height: 12px;"></div>
+    </div>
+  </div>
+
+  <div *ngIf="!loading && filteredDocs.length > 0" class="docs-list">
+    <div *ngFor="let doc of filteredDocs" class="doc-item fp-card" style="margin-bottom: 10px;">
+      <div class="doc-row" style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+        <div class="doc-icon-box" style="width:42px; height:42px; border-radius:12px; background: var(--fp-primary-soft); color: var(--fp-primary); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+          <app-icon name="document-attach" [size]="20"></app-icon>
+        </div>
+        <div style="flex: 1; min-width: 180px;">
+          <p style="margin: 0; font-weight: 700; font-size: 14px; color: var(--fp-text); word-break: break-word;">{{ doc.nombre }}</p>
+          <div style="display: flex; align-items: center; gap: 8px; margin-top: 4px; flex-wrap: wrap;">
+            <span style="font-size: 12px; color: var(--fp-text-secondary);">{{ doc.fecha_creacion | date:'mediumDate' }}</span>
+            <span class="badge" [ngClass]="getStatusClass(doc.status)">{{ getStatusLabel(doc.status) }}</span>
+          </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+          <button type="button" class="fp-btn fp-btn-ghost fp-btn-sm" (click)="preview(doc)">
+            <app-icon name="eye" [size]="15"></app-icon>
+            <span>Ver</span>
+          </button>
+          <button type="button" class="fp-btn fp-btn-ghost fp-btn-sm" (click)="download(doc)" aria-label="Descargar">
+            <app-icon name="cloud-download" [size]="16"></app-icon>
+          </button>
+          <button
+            *ngIf="statusNum(doc) !== 2"
+            type="button"
+            class="fp-btn fp-btn-outline fp-btn-sm"
+            [disabled]="updatingId === '' + doc.id"
+            (click)="setStatus(doc, 2)"
+          >
+            En revisión
+          </button>
+          <button
+            *ngIf="statusNum(doc) !== 3"
+            type="button"
+            class="fp-btn fp-btn-primary fp-btn-sm"
+            [disabled]="updatingId === '' + doc.id"
+            (click)="setStatus(doc, 3)"
+          >
+            Procesado
+          </button>
+          <button type="button" class="fp-btn fp-btn-danger-ghost fp-btn-sm" (click)="pendingDeleteDoc = doc" aria-label="Eliminar">
+            <app-icon name="trash" [size]="15"></app-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="!loading && filteredDocs.length === 0" class="fp-card empty-docs" style="text-align: center; padding: 44px 20px;">
+    <app-icon name="checkmark-circle" [size]="44" style="color: var(--fp-success);"></app-icon>
+    <p style="margin: 10px 0 0; color: var(--fp-text-secondary);">No hay documentos que mostrar en este expediente.</p>
+  </div>
+</div>
+
+<app-modal [isOpen]="previewDoc !== null" [title]="previewDoc?.name || 'Vista Previa'" maxWidth="820px" (closed)="closePreview()">
+  <ng-container *ngIf="previewDoc">
+    <div style="display:flex; justify-content:center; align-items:center; min-height:240px; background: var(--fp-surface); border-radius:14px; overflow:hidden;">
+      <img *ngIf="previewDoc.kind === 'image'" [src]="previewDoc.safeUrl" [alt]="previewDoc.name" style="max-width:100%; max-height:65vh; object-fit:contain;" />
+      <iframe *ngIf="previewDoc.kind === 'pdf'" [src]="previewDoc.safeUrl" style="width:100%; height:65vh; border:0;" title="PDF"></iframe>
+      <p *ngIf="previewDoc.kind === 'other'" class="fp-confirm-text">Descarga el archivo para abrirlo.</p>
+    </div>
+    <div class="fp-confirm-actions" style="margin-top: 12px;">
+      <button type="button" class="fp-btn fp-btn-outline fp-btn-sm" (click)="download(previewDoc.doc)">Descargar</button>
+      <button type="button" class="fp-btn fp-btn-primary fp-btn-sm" (click)="closePreview()">Cerrar</button>
+    </div>
+  </ng-container>
+</app-modal>
+
+<app-modal [isOpen]="pendingDeleteDoc !== null" title="Eliminar documento" maxWidth="420px" (closed)="pendingDeleteDoc = null">
+  <p class="fp-confirm-text">¿Deseas eliminar <strong>{{ pendingDeleteDoc?.nombre }}</strong> del expediente?</p>
+  <div class="fp-confirm-actions">
+    <button type="button" class="fp-btn fp-btn-ghost fp-btn-sm" (click)="pendingDeleteDoc = null">Cancelar</button>
+    <button type="button" class="fp-btn fp-btn-danger fp-btn-sm" (click)="confirmDelete()">Eliminar</button>
+  </div>
+</app-modal>
+
+<app-peachtree-modal
+  [isOpen]="peachtreeModalOpen"
+  [clientId]="client?.id || ''"
+  [tenantId]="tenantId"
+  [allowImport]="true"
+  initialTab="import"
+  (closed)="peachtreeModalOpen = false"
+  (imported)="loadDocs()"
+></app-peachtree-modal>

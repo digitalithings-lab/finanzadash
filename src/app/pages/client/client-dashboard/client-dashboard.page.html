@@ -1,0 +1,323 @@
+<!-- Inputs de archivo ocultos -->
+<input #facturaInput type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.xlsx,.xls,.csv,.doc,.docx" multiple hidden (change)="onFilesSelected($event, 'facturas')" />
+<input #comprobanteInput type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.xlsx,.xls,.csv,.doc,.docx" multiple hidden (change)="onFilesSelected($event, 'comprobantes')" />
+<input #otrosInput type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.xlsx,.xls,.csv,.doc,.docx" multiple hidden (change)="onFilesSelected($event, 'otros')" />
+
+<div class="fp-page-container">
+  <!-- Saludo -->
+  <div class="fp-page-header">
+    <div>
+      <p class="welcome-kicker">Bienvenido de nuevo,</p>
+      <h1 class="fp-page-title">{{ userName }}</h1>
+    </div>
+    <div class="header-quick-actions">
+      <button type="button" class="fp-btn fp-btn-outline fp-btn-sm" (click)="irAResultados()">
+        <app-icon name="download" [size]="15"></app-icon>
+        <span>Reportes PDF</span>
+      </button>
+      <button type="button" class="fp-btn fp-btn-ghost fp-btn-sm" (click)="refreshAll()">
+        <app-icon name="refresh" [size]="16"></app-icon>
+        <span>Actualizar</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Top Grid: Estado Financiero + Proceso Contable -->
+  <div class="dashboard-top-grid">
+    <section class="fp-card summary-card">
+      <div class="summary-header">
+        <span class="card-title">Estado Financiero Actual</span>
+        <span class="badge badge-success">{{ txCount > 0 ? (txCount + ' movimientos') : 'Actualizado hoy' }}</span>
+      </div>
+
+      <div *ngIf="isLoadingMetrics" class="summary-metrics-grid">
+        <div *ngFor="let s of [1,2,3,4]" class="metric-tile">
+          <div class="fp-skeleton" style="width: 60%; height: 11px; margin-bottom: 10px;"></div>
+          <div class="fp-skeleton" style="width: 85%; height: 24px;"></div>
+        </div>
+      </div>
+
+      <div *ngIf="!isLoadingMetrics" class="summary-metrics-grid">
+        <div class="metric-tile">
+          <p class="fp-label">Utilidad Neta</p>
+          <p class="metric-value fp-num" [class.metric-value--success]="netProfit >= 0" [class.metric-value--danger]="netProfit < 0">
+            {{ formatCurrency(netProfit) }}
+          </p>
+        </div>
+        <div class="metric-tile">
+          <p class="fp-label">{{ impuestosPendientes > 0 ? 'Impuestos Pendientes' : 'Impuestos Est. (25%)' }}</p>
+          <p class="metric-value metric-value--warning fp-num">
+            {{ formatCurrency(impuestosPendientes > 0 ? impuestosPendientes : taxEstimate) }}
+          </p>
+        </div>
+        <div class="metric-tile">
+          <p class="fp-label">Cuentas por Cobrar</p>
+          <p class="metric-value fp-num" style="color: var(--fp-secondary);">{{ formatCurrency(cuentasPorCobrar) }}</p>
+        </div>
+        <div class="metric-tile">
+          <p class="fp-label">Cuentas por Pagar</p>
+          <p class="metric-value fp-num" style="color: var(--fp-warning);">{{ formatCurrency(cuentasPorPagar) }}</p>
+        </div>
+      </div>
+
+      <div class="summary-footer-actions">
+        <button type="button" class="fp-btn fp-btn-ghost fp-btn-sm" (click)="irAMovimientos()">
+          <app-icon name="list" [size]="15"></app-icon>
+          <span>Movimientos</span>
+        </button>
+        <button type="button" class="fp-btn fp-btn-ghost fp-btn-sm" (click)="irAObligaciones()">
+          <app-icon name="wallet" [size]="15"></app-icon>
+          <span>Impuestos y CxP</span>
+        </button>
+        <button type="button" class="fp-btn fp-btn-ghost fp-btn-sm" (click)="irACuentasPorCobrar()">
+          <app-icon name="receipt" [size]="15"></app-icon>
+          <span>CxC</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="fp-card process-card">
+      <div class="process-head">
+        <div>
+          <p class="card-title">Proceso Contable</p>
+          <p class="process-sub">Sincronizado en tiempo real con tu contable</p>
+        </div>
+        <button
+          type="button"
+          class="fp-btn fp-btn-outline fp-btn-sm"
+          (click)="evaluarProcesoConIa(false)"
+          [disabled]="isEvaluatingProcess"
+        >
+          <span *ngIf="isEvaluatingProcess" class="fp-spinner" aria-hidden="true"></span>
+          <app-icon *ngIf="!isEvaluatingProcess" name="sparkles" [size]="14"></app-icon>
+          <span>{{ isEvaluatingProcess ? 'Analizando...' : 'Actualizar con IA' }}</span>
+        </button>
+      </div>
+      <div class="stepper">
+        <ng-container *ngFor="let etapa of PROCESO_ETAPAS; let i = index; let last = last">
+          <div class="step-item">
+            <div class="step-circle" [class.step-circle--done]="i <= procesoEtapaIndex" [class.step-circle--current]="i === procesoEtapaIndex">
+              <app-icon *ngIf="i < procesoEtapaIndex" name="checkmark" [size]="14"></app-icon>
+              <span *ngIf="i >= procesoEtapaIndex">{{ i + 1 }}</span>
+            </div>
+            <span class="step-label" [class.step-label--active]="i === procesoEtapaIndex">{{ etapa.label }}</span>
+          </div>
+          <div *ngIf="!last" class="step-line" [class.step-line--done]="i < procesoEtapaIndex"></div>
+        </ng-container>
+      </div>
+      <p class="process-desc">{{ procesoNota || PROCESO_ETAPAS[procesoEtapaIndex]?.descripcion }}</p>
+      <p *ngIf="procesoActualizado" class="process-timestamp">
+        Última actualización: {{ procesoActualizado | date:'short' }}
+      </p>
+    </section>
+  </div>
+
+  <!-- Evolución Mensual Visual -->
+  <section *ngIf="!isLoadingMetrics && monthlySeries.length > 0" class="fp-card trend-card">
+    <div class="trend-header">
+      <div>
+        <h2 class="card-title">Evolución Mensual · Ingresos vs. Egresos</h2>
+        <p class="trend-sub">
+          Acumulado: <strong style="color: var(--fp-success);">{{ formatCurrency(totalIncome) }}</strong> ingresos ·
+          <strong style="color: var(--fp-danger);">{{ formatCurrency(totalOutflow) }}</strong> egresos
+        </p>
+      </div>
+      <div class="trend-legend">
+        <span class="legend-item"><span class="legend-dot legend-dot--in"></span> Ingresos</span>
+        <span class="legend-item"><span class="legend-dot legend-dot--out"></span> Egresos</span>
+      </div>
+    </div>
+
+    <div class="bar-chart-grid">
+      <div
+        *ngFor="let m of monthlySeries"
+        class="bar-col"
+        [title]="m.label + ' — Ingresos: ' + formatCurrency(m.income) + ' · Egresos: ' + formatCurrency(m.outflow) + ' · Neto: ' + formatCurrency(m.net)"
+      >
+        <div class="bar-pair">
+          <div class="bar bar--in" [style.height.%]="barHeight(m.income)"></div>
+          <div class="bar bar--out" [style.height.%]="barHeight(m.outflow)"></div>
+        </div>
+        <span class="bar-label">{{ m.label }}</span>
+        <span class="bar-net fp-num" [style.color]="m.net >= 0 ? 'var(--fp-success)' : 'var(--fp-danger)'">
+          {{ m.net >= 0 ? '+' : '' }}{{ formatCurrency(m.net) }}
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Grid: Enviar al Contable + Estado de Documentos -->
+  <div class="dashboard-main-grid">
+    <!-- Sección de subida -->
+    <section>
+      <div class="section-heading">
+        <h2>Enviar al Contable</h2>
+        <p>Arrastra y suelta o selecciona PDF, imágenes, Excel o Word · Máx. 15 MB por archivo</p>
+      </div>
+
+      <div class="upload-grid">
+        <div
+          class="upload-card fp-card"
+          [class.upload-card--active]="facturas.length > 0"
+          [class.upload-card--drag]="dragOverZone === 'facturas'"
+          (click)="facturaInput.click()"
+          (dragover)="onDragOver($event, 'facturas')"
+          (dragleave)="onDragLeave($event, 'facturas')"
+          (drop)="onFileDrop($event, 'facturas')"
+        >
+          <div class="upload-icon upload-icon--primary">
+            <app-icon name="receipt" [size]="24"></app-icon>
+          </div>
+          <p class="upload-title">Facturas de Ventas</p>
+          <span *ngIf="facturas.length > 0" class="badge badge-success">
+            {{ facturas.length }} archivo{{ facturas.length > 1 ? 's' : '' }}
+          </span>
+          <button type="button" class="fp-btn fp-btn-ghost fp-btn-sm upload-action-btn" (click)="$event.stopPropagation(); facturaInput.click()">
+            <app-icon name="cloud-upload" [size]="15"></app-icon>
+            <span>Seleccionar</span>
+          </button>
+        </div>
+
+        <div
+          class="upload-card fp-card"
+          [class.upload-card--active]="comprobantes.length > 0"
+          [class.upload-card--drag]="dragOverZone === 'comprobantes'"
+          (click)="comprobanteInput.click()"
+          (dragover)="onDragOver($event, 'comprobantes')"
+          (dragleave)="onDragLeave($event, 'comprobantes')"
+          (drop)="onFileDrop($event, 'comprobantes')"
+        >
+          <div class="upload-icon upload-icon--secondary">
+            <app-icon name="document-attach" [size]="24"></app-icon>
+          </div>
+          <p class="upload-title">Comprobantes</p>
+          <span *ngIf="comprobantes.length > 0" class="badge badge-success">
+            {{ comprobantes.length }} archivo{{ comprobantes.length > 1 ? 's' : '' }}
+          </span>
+          <button type="button" class="fp-btn fp-btn-ghost fp-btn-sm upload-action-btn" (click)="$event.stopPropagation(); comprobanteInput.click()">
+            <app-icon name="cloud-upload" [size]="15"></app-icon>
+            <span>Seleccionar</span>
+          </button>
+        </div>
+      </div>
+
+      <div
+        class="upload-other fp-card"
+        [class.upload-card--active]="otros.length > 0"
+        [class.upload-card--drag]="dragOverZone === 'otros'"
+        (click)="otrosInput.click()"
+        (dragover)="onDragOver($event, 'otros')"
+        (dragleave)="onDragLeave($event, 'otros')"
+        (drop)="onFileDrop($event, 'otros')"
+      >
+        <div class="upload-icon upload-icon--muted">
+          <app-icon name="folder-open" [size]="22"></app-icon>
+        </div>
+        <div class="upload-other-info">
+          <p class="upload-title">Otros Documentos</p>
+          <p class="upload-sub">Estados de cuenta, bancos, nóminas, planillas Excel</p>
+        </div>
+        <span *ngIf="otros.length > 0" class="badge badge-success">{{ otros.length }}</span>
+        <button type="button" class="fp-btn fp-btn-outline fp-btn-sm" aria-label="Agregar otros documentos" (click)="$event.stopPropagation(); otrosInput.click()">
+          <app-icon name="add" [size]="15"></app-icon>
+          <span>Agregar</span>
+        </button>
+      </div>
+
+      <!-- Lista de archivos seleccionados -->
+      <div *ngIf="totalArchivos > 0" class="selected-files">
+        <h3>Listos para enviar ({{ totalArchivos }})</h3>
+
+        <div *ngFor="let f of facturas; let i = index" class="file-item fp-card">
+          <span class="file-icon file-icon--primary"><app-icon [name]="getFileIcon(f)" [size]="20"></app-icon></span>
+          <div class="file-info">
+            <p class="file-name">{{ f.name }}</p>
+            <p class="file-meta">Factura · {{ formatSize(f.size) }}</p>
+            <p *ngIf="fileAiInsights[getFileKey(f)]?.loading" class="file-ai-tag file-ai-tag--loading">IA analizando comprobante...</p>
+            <p *ngIf="fileAiInsights[getFileKey(f)]?.category" class="file-ai-tag">
+              IA: {{ fileAiInsights[getFileKey(f)].accountType }} · {{ fileAiInsights[getFileKey(f)].category }}
+              <span *ngIf="(fileAiInsights[getFileKey(f)].amount || 0) > 0"> · {{ formatCurrency(fileAiInsights[getFileKey(f)].amount || 0) }}</span>
+            </p>
+          </div>
+          <button type="button" class="fp-btn fp-btn-danger-ghost fp-btn-sm" aria-label="Quitar archivo" (click)="removeFile('facturas', i)">
+            <app-icon name="close-circle" [size]="18"></app-icon>
+          </button>
+        </div>
+
+        <div *ngFor="let f of comprobantes; let i = index" class="file-item fp-card">
+          <span class="file-icon file-icon--secondary"><app-icon [name]="getFileIcon(f)" [size]="20"></app-icon></span>
+          <div class="file-info">
+            <p class="file-name">{{ f.name }}</p>
+            <p class="file-meta">Comprobante · {{ formatSize(f.size) }}</p>
+            <p *ngIf="fileAiInsights[getFileKey(f)]?.loading" class="file-ai-tag file-ai-tag--loading">IA analizando comprobante...</p>
+            <p *ngIf="fileAiInsights[getFileKey(f)]?.category" class="file-ai-tag">
+              IA: {{ fileAiInsights[getFileKey(f)].accountType }} · {{ fileAiInsights[getFileKey(f)].category }}
+              <span *ngIf="(fileAiInsights[getFileKey(f)].amount || 0) > 0"> · {{ formatCurrency(fileAiInsights[getFileKey(f)].amount || 0) }}</span>
+            </p>
+          </div>
+          <button type="button" class="fp-btn fp-btn-danger-ghost fp-btn-sm" aria-label="Quitar archivo" (click)="removeFile('comprobantes', i)">
+            <app-icon name="close-circle" [size]="18"></app-icon>
+          </button>
+        </div>
+
+        <div *ngFor="let f of otros; let i = index" class="file-item fp-card">
+          <span class="file-icon file-icon--muted"><app-icon [name]="getFileIcon(f)" [size]="20"></app-icon></span>
+          <div class="file-info">
+            <p class="file-name">{{ f.name }}</p>
+            <p class="file-meta">Otro · {{ formatSize(f.size) }}</p>
+            <p *ngIf="fileAiInsights[getFileKey(f)]?.loading" class="file-ai-tag file-ai-tag--loading">IA analizando documento...</p>
+            <p *ngIf="fileAiInsights[getFileKey(f)]?.category" class="file-ai-tag">
+              IA: {{ fileAiInsights[getFileKey(f)].accountType }} · {{ fileAiInsights[getFileKey(f)].category }}
+              <span *ngIf="(fileAiInsights[getFileKey(f)].amount || 0) > 0"> · {{ formatCurrency(fileAiInsights[getFileKey(f)].amount || 0) }}</span>
+            </p>
+          </div>
+          <button type="button" class="fp-btn fp-btn-danger-ghost fp-btn-sm" aria-label="Quitar archivo" (click)="removeFile('otros', i)">
+            <app-icon name="close-circle" [size]="18"></app-icon>
+          </button>
+        </div>
+
+        <button
+          type="button"
+          class="fp-btn fp-btn-primary fp-btn-lg fp-btn-block send-btn"
+          (click)="enviarArchivos()"
+          [disabled]="isUploading"
+        >
+          <span *ngIf="isUploading" class="fp-spinner" aria-hidden="true"></span>
+          <app-icon *ngIf="!isUploading" name="send" [size]="18"></app-icon>
+          <span>{{ isUploading ? uploadProgress : 'Enviar al Contable' }}</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Estado de documentos -->
+    <section>
+      <div class="section-heading section-heading--row">
+        <div>
+          <h2>Estado de Documentos</h2>
+          <p>Seguimiento de los archivos enviados</p>
+        </div>
+        <button *ngIf="data.length > 0" type="button" class="fp-btn fp-btn-ghost fp-btn-sm" (click)="irADocumentos()">
+          Ver todos ({{ data.length }})
+        </button>
+      </div>
+
+      <div *ngIf="data.length === 0" class="fp-card empty-docs">
+        <app-icon name="document-text" [size]="36"></app-icon>
+        <p>Aún no has enviado documentos.</p>
+        <span class="empty-hint">Sube facturas o comprobantes desde el panel izquierdo para que tu contable los procese.</span>
+      </div>
+
+      <div class="status-list">
+        <div *ngFor="let item of data.slice(0, 6)" class="fp-card status-item">
+          <div class="status-icon-box" [style.background]="getStatusColor(item.status) + '1A'" [style.color]="getStatusColor(item.status)">
+            <app-icon [name]="getStatusIcon(item.status)" [size]="20"></app-icon>
+          </div>
+          <div class="status-info">
+            <p class="status-name" [title]="item.nombre">{{ item.nombre }}</p>
+            <p class="status-label" [style.color]="getStatusColor(item.status)">{{ getStatusLabel(item.status) }}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
