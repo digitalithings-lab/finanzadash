@@ -79,12 +79,12 @@ import { ModalComponent } from '../../../shared/modal/modal.component';
               </thead>
               <tbody>
                 <tr *ngFor="let d of filteredDeclaraciones">
-                  <td class="bold">{{ d.tipo_impuesto }}</td>
-                  <td class="muted">{{ d.periodo_declarado || (d.fecha | date:'shortDate') }}</td>
-                  <td style="text-align:right;" class="bold fp-num">{{ formatCurrency(d.monto_declarado) }}</td>
-                  <td style="text-align:right; color: var(--fp-success);" class="bold fp-num">{{ formatCurrency(d.monto_pagado) }}</td>
-                  <td class="muted">{{ d.referencia || '—' }}</td>
-                  <td>
+                  <td class="bold" data-label="Impuesto">{{ d.tipo_impuesto }}</td>
+                  <td class="muted" data-label="Período">{{ d.periodo_declarado || (d.fecha | date:'dd/MM/yyyy':'UTC') }}</td>
+                  <td style="text-align:right;" class="bold fp-num" data-label="Declarado">{{ formatCurrency(d.monto_declarado) }}</td>
+                  <td style="text-align:right; color: var(--fp-success);" class="bold fp-num" data-label="Pagado">{{ formatCurrency(d.monto_pagado) }}</td>
+                  <td class="muted" data-label="Referencia">{{ d.referencia || '—' }}</td>
+                  <td data-label="Estado">
                     <span class="badge" [ngClass]="d.estado === 'Pagado' ? 'badge-success' : 'badge-warning'">{{ d.estado }}</span>
                   </td>
                 </tr>
@@ -132,17 +132,17 @@ import { ModalComponent } from '../../../shared/modal/modal.component';
               </thead>
               <tbody>
                 <tr *ngFor="let p of filteredCxp">
-                  <td class="bold">{{ p.proveedor }}</td>
-                  <td class="muted">{{ p.factura }}</td>
-                  <td class="muted nowrap">{{ p.fecha_vencimiento ? (p.fecha_vencimiento | date:'shortDate') : '—' }}</td>
-                  <td style="text-align:right;" class="fp-num">{{ formatCurrency(p.monto) }}</td>
-                  <td style="text-align:right;" class="bold fp-num">{{ formatCurrency(p.saldo) }}</td>
-                  <td>
+                  <td class="bold" data-label="Proveedor">{{ p.proveedor }}</td>
+                  <td class="muted" data-label="Factura">{{ p.factura }}</td>
+                  <td class="muted nowrap" data-label="Vence">{{ p.fecha_vencimiento ? (p.fecha_vencimiento | date:'dd/MM/yyyy':'UTC') : '—' }}</td>
+                  <td style="text-align:right;" class="fp-num" data-label="Monto">{{ formatCurrency(p.monto) }}</td>
+                  <td style="text-align:right;" class="bold fp-num" data-label="Saldo">{{ formatCurrency(p.saldo) }}</td>
+                  <td data-label="Estado">
                     <span class="badge" [ngClass]="p.estado === 'Pagada' ? 'badge-success' : (p.estado === 'Vencida' ? 'badge-danger' : 'badge-warning')">
                       {{ p.estado }}
                     </span>
                   </td>
-                  <td style="text-align:right;" class="nowrap">
+                  <td style="text-align:right;" class="nowrap actions-cell" data-label="Acciones">
                     <button type="button" class="fp-btn fp-btn-ghost fp-btn-sm" (click)="openEditCxp(p)">Editar</button>
                     <button *ngIf="p.estado !== 'Pagada'" type="button" class="fp-btn fp-btn-ghost fp-btn-sm" (click)="pagarCxp(p)">Pagar</button>
                     <button type="button" class="fp-btn fp-btn-danger-ghost fp-btn-sm" (click)="pendingDeleteCxp = p" aria-label="Eliminar">
@@ -191,12 +191,12 @@ import { ModalComponent } from '../../../shared/modal/modal.component';
               </thead>
               <tbody>
                 <tr *ngFor="let a of filteredActivos">
-                  <td class="muted">{{ a.codigo }}</td>
-                  <td class="bold">{{ a.descripcion }}</td>
-                  <td style="text-align:right;" class="fp-num">{{ formatCurrency(a.costo) }}</td>
-                  <td style="text-align:right;" class="muted fp-num">{{ formatCurrency(a.depreciacion_mensual) }}</td>
-                  <td style="text-align:right; color: var(--fp-warning);" class="fp-num">{{ formatCurrency(a.depreciacion_acumulada) }}</td>
-                  <td style="text-align:right; color: var(--fp-success);" class="bold fp-num">{{ formatCurrency(a.valor_libros) }}</td>
+                  <td class="muted" data-label="Código">{{ a.codigo }}</td>
+                  <td class="bold" data-label="Descripción">{{ a.descripcion }}</td>
+                  <td style="text-align:right;" class="fp-num" data-label="Costo">{{ formatCurrency(a.costo) }}</td>
+                  <td style="text-align:right;" class="muted fp-num" data-label="Dep. Mensual">{{ formatCurrency(a.depreciacion_mensual) }}</td>
+                  <td style="text-align:right; color: var(--fp-warning);" class="fp-num" data-label="Dep. Acum.">{{ formatCurrency(a.depreciacion_acumulada) }}</td>
+                  <td style="text-align:right; color: var(--fp-success);" class="bold fp-num" data-label="Valor Libros">{{ formatCurrency(a.valor_libros) }}</td>
                 </tr>
                 <tr *ngIf="filteredActivos.length === 0">
                   <td colspan="6" class="empty-cell">{{ searchQuery ? 'Sin resultados para tu búsqueda.' : 'No hay activos fijos registrados en tu contabilidad.' }}</td>
@@ -234,10 +234,10 @@ import { ModalComponent } from '../../../shared/modal/modal.component';
               </thead>
               <tbody>
                 <tr *ngFor="let e of filteredEmpleados">
-                  <td class="bold">{{ e.nombre }} {{ e.apellido }}</td>
-                  <td class="muted">{{ e.cargo || '—' }}</td>
-                  <td style="text-align:right;" class="bold fp-num">{{ formatCurrency(e.salario_base) }}</td>
-                  <td><span class="badge" [ngClass]="e.estado === 'Activo' ? 'badge-success' : 'badge-warning'">{{ e.estado }}</span></td>
+                  <td class="bold" data-label="Nombre">{{ e.nombre }} {{ e.apellido }}</td>
+                  <td class="muted" data-label="Cargo">{{ e.cargo || '—' }}</td>
+                  <td style="text-align:right;" class="bold fp-num" data-label="Salario Base">{{ formatCurrency(e.salario_base) }}</td>
+                  <td data-label="Estado"><span class="badge" [ngClass]="e.estado === 'Activo' ? 'badge-success' : 'badge-warning'">{{ e.estado }}</span></td>
                 </tr>
                 <tr *ngIf="filteredEmpleados.length === 0">
                   <td colspan="4" class="empty-cell">{{ searchQuery ? 'Sin resultados para tu búsqueda.' : 'No hay colaboradores registrados.' }}</td>
@@ -264,13 +264,13 @@ import { ModalComponent } from '../../../shared/modal/modal.component';
               </thead>
               <tbody>
                 <tr *ngFor="let p of pagosNomina">
-                  <td class="bold">{{ p.nombre }} {{ p.apellido }}</td>
-                  <td class="muted nowrap">{{ p.periodo_inicio | date:'shortDate' }} - {{ p.periodo_fin | date:'shortDate' }}</td>
-                  <td style="text-align:right;" class="fp-num">{{ formatCurrency(p.salario_bruto) }}</td>
-                  <td style="text-align:right; color: var(--fp-danger);" class="fp-num">-{{ formatCurrency(p.deducciones) }}</td>
-                  <td style="text-align:right; color: var(--fp-primary);" class="fp-num">{{ formatCurrency(p.servicios_profesionales || 0) }}</td>
-                  <td style="text-align:right;" class="bold fp-num">{{ formatCurrency(p.salario_neto) }}</td>
-                  <td class="muted nowrap">{{ p.fecha_pago | date:'shortDate' }}</td>
+                  <td class="bold" data-label="Empleado">{{ p.nombre }} {{ p.apellido }}</td>
+                  <td class="muted nowrap" data-label="Período">{{ p.periodo_inicio | date:'dd/MM/yyyy':'UTC' }} - {{ p.periodo_fin | date:'dd/MM/yyyy':'UTC' }}</td>
+                  <td style="text-align:right;" class="fp-num" data-label="Bruto">{{ formatCurrency(p.salario_bruto) }}</td>
+                  <td style="text-align:right; color: var(--fp-danger);" class="fp-num" data-label="Deducciones">-{{ formatCurrency(p.deducciones) }}</td>
+                  <td style="text-align:right; color: var(--fp-primary);" class="fp-num" data-label="Serv. Prof.">{{ formatCurrency(p.servicios_profesionales || 0) }}</td>
+                  <td style="text-align:right;" class="bold fp-num" data-label="Total Neto">{{ formatCurrency(p.salario_neto) }}</td>
+                  <td class="muted nowrap" data-label="Fecha Pago">{{ p.fecha_pago | date:'dd/MM/yyyy':'UTC' }}</td>
                 </tr>
                 <tr *ngIf="pagosNomina.length === 0">
                   <td colspan="7" class="empty-cell">No hay pagos de nómina registrados.</td>
@@ -434,6 +434,58 @@ import { ModalComponent } from '../../../shared/modal/modal.component';
     .muted { color: var(--fp-text-secondary); }
     .nowrap { white-space: nowrap; }
     .empty-cell { text-align: center; padding: 34px; color: var(--fp-text-secondary); }
+
+    @media (max-width: 760px) {
+      .controls-bar { align-items: stretch; }
+      .tabs-bar {
+        width: 100%;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 4px;
+      }
+      .tab-pill { white-space: nowrap; flex-shrink: 0; padding: 8px 12px; font-size: 12.5px; }
+      .mini-search { width: 100%; min-width: 0; }
+      .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .kpi-card { padding: 13px 14px; }
+      .kpi-num { font-size: 17px; }
+      .cxp-head { flex-direction: column; align-items: stretch; }
+      .table-scroll { max-height: none; overflow: visible; }
+      .data-table, .data-table thead, .data-table tbody, .data-table tr, .data-table td { display: block; }
+      .data-table thead { display: none; }
+      .data-table tbody tr {
+        margin: 10px 12px;
+        border: 1px solid var(--fp-border);
+        border-radius: 14px;
+        background: var(--fp-surface);
+        overflow: hidden;
+      }
+      .data-table tbody td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 12px;
+        text-align: right !important;
+        border-bottom: 1px solid var(--fp-border-subtle);
+      }
+      .data-table tbody td:last-child { border-bottom: 0; }
+      .data-table tbody td::before {
+        content: attr(data-label);
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--fp-text-secondary);
+        text-align: left;
+        flex-shrink: 0;
+      }
+      .data-table tbody td.actions-cell {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+      .data-table tbody td.empty-cell { display: block; text-align: center !important; }
+      .data-table tbody td.empty-cell::before { content: none; }
+    }
   `]
 })
 export class ClientObligationsComponent implements OnInit {

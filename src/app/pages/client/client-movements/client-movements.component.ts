@@ -355,6 +355,39 @@ import { IconComponent } from '../../../shared/icon/icon.component';
         content: none;
       }
     }
+
+    @media (max-width: 640px) {
+      .header-actions {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .kpi-box { padding: 13px 14px; }
+      .kpi-val { font-size: 17px; }
+
+      .filter-bar {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .search-box {
+        grid-column: 1 / -1;
+        min-width: 0;
+      }
+
+      .filter-select {
+        width: 100%;
+        min-width: 0;
+      }
+
+      .table-wrapper {
+        max-height: none;
+        overflow: visible;
+      }
+    }
   `]
 })
 export class ClientMovementsComponent implements OnInit {

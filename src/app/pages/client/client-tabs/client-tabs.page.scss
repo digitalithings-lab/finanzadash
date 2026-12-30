@@ -249,8 +249,15 @@
   background: var(--fp-surface);
   display: flex;
   flex-direction: column;
-  padding: 20px 16px;
+  padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
   box-shadow: 4px 0 28px rgba(0, 0, 0, 0.25);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+
+  .sidebar-nav {
+    flex: 1 0 auto;
+    margin-bottom: 12px;
+  }
 }
 
 .drawer-top {
@@ -295,7 +302,7 @@
   }
 
   .page-main {
-    padding-bottom: 86px;
+    padding-bottom: calc(136px + env(safe-area-inset-bottom));
   }
 
   .mobile-bottom-nav {
@@ -308,18 +315,21 @@
     background: var(--fp-glass);
     backdrop-filter: blur(12px);
     border-top: 1px solid var(--fp-border);
-    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-    justify-content: space-around;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    justify-content: space-between;
+    gap: 2px;
     box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
   }
 
   .mbn-item {
+    flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 2px;
-    padding: 6px 10px;
+    padding: 6px 4px;
     border-radius: 12px;
     border: 0;
     background: transparent;
@@ -328,7 +338,13 @@
     font-size: 10px;
     font-weight: 700;
     cursor: pointer;
-    min-width: 56px;
+
+    span {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
 
     &.mbn-item--active {
       color: var(--fp-primary);
@@ -337,9 +353,36 @@
   }
 
   .ai-fab {
-    bottom: 78px;
-    right: 14px;
+    bottom: calc(74px + env(safe-area-inset-bottom));
+    right: 12px;
     padding: 10px 14px;
+    font-size: 12.5px;
+  }
+}
+
+@media (max-width: 480px) {
+  .ai-fab {
+    padding: 11px 13px;
+    gap: 6px;
+    font-size: 12px;
+  }
+
+  .ai-chat-thread {
+    max-height: 45dvh;
+  }
+
+  .ai-msg {
+    max-width: 94%;
+    font-size: 13px;
+  }
+
+  .ai-chat-form {
+    gap: 6px;
+
+    input {
+      min-width: 0;
+      font-size: 14px;
+    }
   }
 }
 

@@ -9,6 +9,7 @@ body {
   margin: 0;
   padding: 0;
   min-height: 100%;
+  overflow-x: clip;
   background-color: var(--fp-bg);
   color: var(--fp-text);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -94,7 +95,32 @@ dialog::backdrop {
 
 @media (max-width: 640px) {
   .fp-page-container {
-    padding: 16px;
+    padding: 14px 12px;
+  }
+
+  .fp-card {
+    padding: 14px;
+    border-radius: 16px;
+  }
+
+  .fp-page-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .fp-page-title {
+    font-size: 21px;
+  }
+
+  .fp-page-subtitle {
+    font-size: 13px;
+  }
+
+  .fp-btn {
+    white-space: normal;
+    text-align: center;
   }
 }
 

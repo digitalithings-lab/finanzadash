@@ -129,14 +129,14 @@ import { ModalComponent } from '../../../shared/modal/modal.component';
             </thead>
             <tbody>
               <tr *ngFor="let p of pagosFiltrados">
-                <td class="bold">{{ p.nombre }} {{ p.apellido }}</td>
-                <td class="muted nowrap">{{ p.periodo_inicio | date:'dd/MM/yyyy':'UTC' }} - {{ p.periodo_fin | date:'dd/MM/yyyy':'UTC' }}</td>
-                <td style="text-align:right;" class="fp-num">{{ formatCurrency(p.salario_bruto) }}</td>
-                <td style="text-align:right; color: var(--fp-danger);" class="fp-num">-{{ formatCurrency(p.deducciones) }}</td>
-                <td style="text-align:right; color: var(--fp-primary);" class="fp-num">{{ formatCurrency(p.servicios_profesionales || 0) }}</td>
-                <td style="text-align:right; color: var(--fp-secondary);" class="bold fp-num">{{ formatCurrency(p.salario_neto) }}</td>
-                <td class="muted nowrap">{{ p.fecha_pago | date:'dd/MM/yyyy':'UTC' }}</td>
-                <td style="text-align:right;">
+                <td class="bold" data-label="Colaborador">{{ p.nombre }} {{ p.apellido }}</td>
+                <td class="muted nowrap" data-label="Período">{{ p.periodo_inicio | date:'dd/MM/yyyy':'UTC' }} - {{ p.periodo_fin | date:'dd/MM/yyyy':'UTC' }}</td>
+                <td style="text-align:right;" class="fp-num" data-label="Salario Bruto">{{ formatCurrency(p.salario_bruto) }}</td>
+                <td style="text-align:right; color: var(--fp-danger);" class="fp-num" data-label="Deducciones">-{{ formatCurrency(p.deducciones) }}</td>
+                <td style="text-align:right; color: var(--fp-primary);" class="fp-num" data-label="Serv. Prof.">{{ formatCurrency(p.servicios_profesionales || 0) }}</td>
+                <td style="text-align:right; color: var(--fp-secondary);" class="bold fp-num" data-label="Total Neto">{{ formatCurrency(p.salario_neto) }}</td>
+                <td class="muted nowrap" data-label="Fecha Pago">{{ p.fecha_pago | date:'dd/MM/yyyy':'UTC' }}</td>
+                <td style="text-align:right;" data-label="Comprobante">
                   <button type="button" class="fp-btn fp-btn-ghost fp-btn-sm" (click)="verComprobante(p)">
                     <app-icon name="receipt" [size]="15"></app-icon>
                     <span>Ver</span>
@@ -178,12 +178,12 @@ import { ModalComponent } from '../../../shared/modal/modal.component';
             </thead>
             <tbody>
               <tr *ngFor="let e of empleadosFiltrados">
-                <td class="bold">{{ e.nombre }} {{ e.apellido }}</td>
-                <td class="muted">{{ e.cargo || 'Colaborador' }}</td>
-                <td style="text-align:right;" class="bold fp-num">{{ formatCurrency(e.salario_base) }}</td>
-                <td style="text-align:right;" class="muted fp-num">{{ formatCurrency((e.salario_base || 0) / 2) }}</td>
-                <td class="muted nowrap">{{ e.fecha_ingreso ? (e.fecha_ingreso | date:'dd/MM/yyyy':'UTC') : '—' }}</td>
-                <td>
+                <td class="bold" data-label="Colaborador">{{ e.nombre }} {{ e.apellido }}</td>
+                <td class="muted" data-label="Cargo / Cédula">{{ e.cargo || 'Colaborador' }}</td>
+                <td style="text-align:right;" class="bold fp-num" data-label="Salario Mensual">{{ formatCurrency(e.salario_base) }}</td>
+                <td style="text-align:right;" class="muted fp-num" data-label="Quincena Est.">{{ formatCurrency((e.salario_base || 0) / 2) }}</td>
+                <td class="muted nowrap" data-label="Fecha Ingreso">{{ e.fecha_ingreso ? (e.fecha_ingreso | date:'dd/MM/yyyy':'UTC') : '—' }}</td>
+                <td data-label="Estado">
                   <span class="badge" [ngClass]="e.estado === 'Activo' ? 'badge-success' : 'badge-warning'">
                     {{ e.estado || 'Activo' }}
                   </span>
@@ -423,11 +423,53 @@ import { ModalComponent } from '../../../shared/modal/modal.component';
     }
 
     @media (max-width: 900px) {
-      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .kpi-card { padding: 13px 14px; }
+      .kpi-num { font-size: 18px; }
     }
-    @media (max-width: 520px) {
-      .kpi-grid { grid-template-columns: 1fr; }
-      .mini-search { flex: 1 1 100%; }
+    @media (max-width: 760px) {
+      .controls-bar { align-items: stretch; }
+      .tabs-bar { width: 100%; }
+      .tab-pill { flex: 1; text-align: center; padding: 9px 10px; font-size: 12.5px; }
+      .mini-search { flex: 1 1 100%; min-width: 0; }
+      .period-bar {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 4px;
+      }
+      .period-label, .period-chip { white-space: nowrap; flex-shrink: 0; }
+      .table-scroll { max-height: none; overflow: visible; }
+      .data-table, .data-table thead, .data-table tbody, .data-table tr, .data-table td { display: block; }
+      .data-table thead { display: none; }
+      .data-table tbody tr {
+        margin: 10px 12px;
+        border: 1px solid var(--fp-border);
+        border-radius: 14px;
+        background: var(--fp-surface);
+        overflow: hidden;
+      }
+      .data-table tbody td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 9px 12px;
+        text-align: right !important;
+        border-bottom: 1px solid var(--fp-border-subtle);
+      }
+      .data-table tbody td:last-child { border-bottom: 0; }
+      .data-table tbody td::before {
+        content: attr(data-label);
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--fp-text-secondary);
+        text-align: left;
+        flex-shrink: 0;
+      }
+      .data-table tbody td.empty-cell { display: block; text-align: center !important; }
+      .data-table tbody td.empty-cell::before { content: none; }
     }
   `]
 })

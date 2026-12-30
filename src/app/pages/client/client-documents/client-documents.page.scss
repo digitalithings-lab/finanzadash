@@ -209,3 +209,32 @@
   height: 65vh;
   border: 0;
 }
+
+@media (max-width: 640px) {
+  .header-actions {
+    width: 100%;
+
+    .fp-btn {
+      flex: 1;
+    }
+  }
+
+  .doc-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .search-bar {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .status-select {
+    width: 100%;
+  }
+
+  .doc-actions-row {
+    justify-content: flex-start;
+    gap: 6px;
+  }
+}

@@ -123,7 +123,28 @@ let nextModalId = 1;
     .fp-dialog-body {
       padding: 22px;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       background: var(--fp-bg);
+    }
+
+    @media (max-width: 640px) {
+      .fp-dialog {
+        width: calc(100vw - 16px) !important;
+        max-height: calc(100dvh - 16px);
+        border-radius: 18px;
+      }
+
+      .fp-dialog-header {
+        padding: 14px 16px;
+      }
+
+      .fp-dialog-title {
+        font-size: 16px;
+      }
+
+      .fp-dialog-body {
+        padding: 14px 16px calc(18px + env(safe-area-inset-bottom));
+      }
     }
   `],
 })

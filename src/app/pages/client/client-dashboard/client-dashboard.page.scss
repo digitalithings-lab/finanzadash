@@ -510,24 +510,74 @@
   }
 }
 
-@media (max-width: 520px) {
-  .upload-grid,
+@media (max-width: 640px) {
+  .header-quick-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+
+    .fp-btn {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 12.5px;
+    }
+  }
+
   .summary-metrics-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .metric-tile {
+    padding: 10px 11px;
+  }
+
+  .metric-value {
+    font-size: 17px;
+  }
+
+  .bar-chart-grid {
+    display: flex;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    gap: 10px;
+    padding-bottom: 6px;
+  }
+
+  .bar-col {
+    flex: 0 0 72px;
   }
 
   .stepper {
     overflow-x: auto;
-    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 6px;
+  }
+
+  .step-item {
+    min-width: 62px;
+    flex-shrink: 0;
+  }
+
+  .step-line {
+    min-width: 18px;
+    flex-shrink: 0;
   }
 
   .step-label {
-    font-size: 8.5px;
+    font-size: 9px;
   }
 
   .step-circle {
-    width: 26px;
-    height: 26px;
+    width: 28px;
+    height: 28px;
     font-size: 11px;
+  }
+}
+
+@media (max-width: 520px) {
+  .upload-grid {
+    grid-template-columns: 1fr;
   }
 }
