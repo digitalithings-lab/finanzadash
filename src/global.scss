@@ -70,6 +70,8 @@ dialog::backdrop {
   padding: 20px;
   border: 1px solid var(--fp-border-subtle);
   box-shadow: var(--fp-shadow-sm);
+  min-width: 0;
+  max-width: 100%;
   transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.2s ease;
 }
 
