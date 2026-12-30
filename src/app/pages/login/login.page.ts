@@ -12,7 +12,6 @@ import { ThemeService } from 'src/app/services/theme.service';
 })
 export class LoginPage implements OnInit {
   loginForm: FormGroup;
-  mode: 'client' | 'staff' = 'client';
   isLoading = false;
   showPassword = false;
   error = '';
@@ -32,13 +31,8 @@ export class LoginPage implements OnInit {
   ngOnInit(): void {
     const user = this.authService.currentUser;
     if (user) {
-      this.router.navigate([user.role === 'accountant' ? '/accountant/portfolio' : '/client/dashboard']);
+      this.router.navigate(['/client/dashboard']);
     }
-  }
-
-  setMode(mode: 'client' | 'staff'): void {
-    this.mode = mode;
-    this.error = '';
   }
 
   togglePassword(): void {
@@ -58,39 +52,10 @@ export class LoginPage implements OnInit {
     this.isLoading = true;
     this.error = '';
 
-    const primary$ = this.mode === 'client'
-      ? this.authService.loginClient(payload)
-      : this.authService.loginStaff(payload);
-
-    primary$.subscribe({
+    this.authService.loginClient(payload).subscribe({
       next: resp => {
         if (resp?.success === true && resp?.usuario) {
-          this.handleSuccess(resp.usuario, this.mode === 'staff' ? 'accountant' : 'client', userInput);
-        } else {
-          this.tryFallbackLogin(payload);
-        }
-      },
-      error: err => {
-        if (err?.status === 401 || err?.status === 404) {
-          this.tryFallbackLogin(payload);
-        } else {
-          this.isLoading = false;
-          this.error = 'No pudimos conectar con el servidor. Verifica tu conexión e intenta de nuevo.';
-        }
-      },
-    });
-  }
-
-  private tryFallbackLogin(payload: { user: string; password: string }): void {
-    const fallbackMode: 'client' | 'staff' = this.mode === 'client' ? 'staff' : 'client';
-    const fallback$ = fallbackMode === 'client'
-      ? this.authService.loginClient(payload)
-      : this.authService.loginStaff(payload);
-
-    fallback$.subscribe({
-      next: resp => {
-        if (resp?.success === true && resp?.usuario) {
-          this.handleSuccess(resp.usuario, fallbackMode === 'staff' ? 'accountant' : 'client', payload.user);
+          this.handleSuccess(resp.usuario, userInput);
         } else {
           this.isLoading = false;
           this.error = 'Usuario o contraseña incorrectos. Verifica tus credenciales.';
@@ -99,31 +64,28 @@ export class LoginPage implements OnInit {
       error: err => {
         this.isLoading = false;
         this.error =
-          err?.status === 401
+          err?.status === 401 || err?.status === 404
             ? 'Usuario o contraseña incorrectos. Verifica tus credenciales.'
-            : 'No pudimos conectar con el servidor. Intenta nuevamente.';
+            : 'No pudimos conectar con el servidor. Verifica tu conexión e intenta de nuevo.';
       },
     });
   }
 
-  private handleSuccess(usuario: any, role: 'client' | 'accountant', loginInput: string): void {
+  private handleSuccess(usuario: any, loginInput: string): void {
     this.isLoading = false;
     const fullName = `${usuario.nombre || ''} ${usuario.apellido || ''}`.trim() || loginInput;
-    const tenantId =
-      role === 'accountant'
-        ? String(usuario.idcreador || usuario.id || '')
-        : String(usuario.idasignado || '');
+    const tenantId = String(usuario.idasignado || '');
 
     this.authService.setSession({
       id: String(usuario.id),
       name: fullName,
       email: loginInput,
-      role,
-      idasignado: String(usuario.idasignado ?? tenantId),
+      role: 'client',
+      idasignado: tenantId,
       tenantId,
-      subRole: role === 'accountant' ? (usuario.role || 'Administrador') : 'Cliente',
+      subRole: 'Cliente',
     });
 
-    this.router.navigate([role === 'accountant' ? '/accountant/portfolio' : '/client/dashboard']);
+    this.router.navigate(['/client/dashboard']);
   }
 }
